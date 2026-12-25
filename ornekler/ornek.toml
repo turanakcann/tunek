@@ -1,0 +1,28 @@
+# Kendi sekmen: bu dosyayı bir üst klasöre, "sekmeler" içine kopyala,
+# adını değiştir, Ayarlar > Sekmeler'den aç. Kaydedince hemen uygulanır.
+
+# Sekmenin adı.
+ad = "Benim sekmem"
+# Segoe MDL2 Assets kodu (dört haneli) veya bir emoji.
+simge = "E734"
+# Kartlar kaç saniyede bir yenilensin (2-3600). Yalnızca sekme açıkken istek atılır.
+yenile = 10
+
+# En çok 12 kart. Adres JSON döndürmeli.
+# yol: iç içe alanlar noktayla, listeler sırayla ("liste.0.ad"); "liste.#" kaç tane olduğu.
+#[[kart]]
+#ad = "Sıcaklık"
+#adres = "http://192.168.1.50/durum.json"
+#yol = "sensor.sicaklik"
+#birim = "°C"
+
+# En çok 8 düğme. ac: site, dosya, klasör veya program. %USERPROFILE% gibi adlar açılır.
+[[dugme]]
+ad = "İndirilenler"
+simge = "E896"
+ac = '%USERPROFILE%\Downloads'
+
+[[dugme]]
+ad = "Hesap makinesi"
+simge = "E8EF"
+ac = "calc.exe"

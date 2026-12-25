@@ -1,0 +1,29 @@
+# Hava durumu (open-meteo.com, anahtar istemez). Kullanmak için bir üst klasöre,
+# "sekmeler" içine kopyalayın, enlem ve boylamı kendi yerinize göre değiştirin.
+# Bu sekme açıkken adresteki sunucuya istek atılır.
+ad = "Hava"
+simge = "E753"
+yenile = 600
+
+[[kart]]
+ad = "Sıcaklık"
+adres = "https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.98&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+yol = "current.temperature_2m"
+birim = "°C"
+
+[[kart]]
+ad = "Nem"
+adres = "https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.98&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+yol = "current.relative_humidity_2m"
+birim = "%"
+
+[[kart]]
+ad = "Rüzgâr"
+adres = "https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.98&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+yol = "current.wind_speed_10m"
+birim = "km/sa"
+
+[[dugme]]
+ad = "Open-Meteo"
+simge = "E774"
+ac = "https://open-meteo.com"

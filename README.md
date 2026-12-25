@@ -1,0 +1,139 @@
+<h1 align="center">Tünek</h1>
+
+<p align="center">
+  Windows için hafif bir <b>ada</b> ve <b>dock</b>. Tek exe, Rust, yaklaşık 14 MB bellek.<br>
+  <sub>A lightweight Dynamic Island–style panel and dock for Windows. <a href="#english">English summary below</a>.</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/turanakcann/tunek/releases/latest"><b>⬇ Son sürümü indir</b></a> ·
+  <a href="#kurulum">Kurulum</a> · <a href="#nasıl-çalışır">Nasıl çalışır?</a> · <a href="docs/gizlilik.md">Gizlilik</a>
+</p>
+
+![Açık ada, koyu ve açık temada](docs/gorsel/ada.png)
+
+## Neyi çözüyor?
+
+Windows'ta küçük işler ayrı yerlere dağılmıştır: müzik bir pencerede, pano geçmişi bir kısayolda, takvim köşede, uygulama sesleri Ayarlar'ın içinde. Görev çubuğu da gerekmediğinde bile ekranı boydan boya kaplar.
+
+Tünek bunları iki küçük yerde toplar:
+
+- **Ada**, ekranın üst ortasında duran ince bir haptır. İmleci üstüne götürünce açılır, çekince kapanır. Tam ekran oyun ve videoda kendiliğinden gizlenir.
+- **Dock**, ekranın altında duran, içindekiler kadar geniş küçük bir görev çubuğudur. İstersen Windows'unkinin yerini alır.
+
+Bunu yaparken bilgisayarı yormaz: arka planda web görünümü, hizmet veya hesap yoktur.
+
+## Neler yapar?
+
+### Ada
+
+| Sekme | Ne işe yarar |
+|---|---|
+| **Bugün** | Saat, tarih, hafta |
+| **Müzik** | Çalan parça, ileri/geri/duraklat, zaman çubuğu, oynatıcılar arası geçiş |
+| **Arama** | <kbd>Alt</kbd>+<kbd>Boşluk</kbd>: uygulamalar, Windows ayarları, dosyalar |
+| **Pano** | Son 100 kopya; sabitleme ve arama. Diskte şifrelidir |
+| **Dosya rafı** | Dosyayı adaya bırak, sonra istediğin yere sürükle |
+| **Notlar** | Yazdıkça kaydedilir |
+| **Takvim** | Ay görünümü ve yazarak hatırlatıcı: "yarın 9:30 dişçi", "5 dk sonra çay" |
+| **Kontroller** | Ses, mikrofon, parlaklık, Wi-Fi, Bluetooth |
+| **Kendi sekmen** | Kod yazmadan, küçük bir [`.toml` dosyasıyla](ornekler) düğme ve değer kartı ekle |
+
+### Dock
+
+![Dock](docs/gorsel/dock.png)
+
+Başta kapalıdır; **Ayarlar > Dock**'tan açılır.
+
+- Sabitlediğin ve açık olan uygulamalar, canlı pencere önizlemeleri
+- <kbd>Windows</kbd> tuşu dock'un üstünde aramayı açar. Win+E gibi kısayollar değişmez, Windows'un Başlat'ı <kbd>Ctrl</kbd>+<kbd>Esc</kbd> ile gelir
+- Bildirimler, Wi-Fi ve Bluetooth, uygulama bazlı ses, takvim, güç kipi ve parlaklık panelleri
+- Sağ tıkta "Yeni gizli pencere" gibi uygulamanın kendi görevleri, yönetici olarak çalıştır, dosya konumu
+- Sık kullanılan uygulamalar için tek üslupta çizilmiş 78 simgelik [takım](docs/gorsel/simgeler.png)
+- İstersen Windows görev çubuğunu bütün ekranlarda gizler. Tünek kapanırsa veya çökerse çubuk kendiliğinden geri gelir
+
+![Ses, bağlantı ve sağ tık panelleri](docs/gorsel/paneller.png)
+
+### Görünüm
+
+Koyu ve açık tema, beş vurgu rengi, Türkçe ve İngilizce arayüz. **Liquid Glass** zemini arkadaki pencereyi bulanık gösterir. Renkler, arkada bembeyaz veya simsiyah bir pencere varken de yazı okunacak şekilde sınanmıştır. İstersen düz zemine geçebilirsin.
+
+![Liquid Glass üstünde beş renk, iki tema](docs/gorsel/renkler.png)
+
+## Kurulum
+
+Windows 10 (2004 ve sonrası) veya Windows 11, 64 bit.
+
+1. [Son sürümden](https://github.com/turanakcann/tunek/releases/latest) **`TunekKurulum.exe`** dosyasını indir ve aç.
+2. "Evet" de. Yönetici izni istemez, Başlat menüsüne eklenir.
+3. İmleci ekranın üst ortasına götür.
+
+> [!NOTE]
+> Dosya imzalı olmadığı için Windows SmartScreen uyarabilir: **Ek bilgi > Yine de çalıştır**. İndirdiğin dosyayı sürüm sayfasındaki `SHA256SUMS.txt` ile karşılaştırabilirsin.
+
+**Kurmadan denemek için** aynı sayfadaki zip'i bir klasöre çıkar ve `tunek.exe` dosyasını aç.
+
+**Kaldırmak için** Windows Ayarları > Uygulamalar > Tünek. Ayarlar, duraklatma ve çıkış, saatin yanındaki Tünek simgesindedir.
+
+## Nasıl çalışır?
+
+Tünek, Rust ile sıfırdan yazıldı ve doğrudan Windows'un kendi parçalarını kullanır:
+
+| Parça | Nasıl |
+|---|---|
+| Çizim | Direct2D ve DirectWrite. Yalnızca içerik değişince çizilir |
+| Animasyon ve bulanıklık | Windows Composition. İşi Windows'un masaüstü yöneticisi yapar, Tünek kare başına çalışmaz |
+| Müzik, ses, bildirim, ağ | Windows'un kendi arayüzleri; olay gelince uyanır |
+| Yavaş işler | Ayrı iş parçacıklarında; arayüz beklemez |
+| Görev çubuğu | Eski durum gizlenmeden önce diske yazılır, ayrı bir gözcü süreç çökmede geri getirir |
+
+Bu bilgisayarda ölçülen: dock açıkken yaklaşık **13–14 MB** özel bellek, boştayken **%0** işlemci. Bütün ölçümler [docs/olcum.md](docs/olcum.md) içinde, tasarım kararları [docs/tasarim.md](docs/tasarim.md) içinde.
+
+```text
+src/app      pencere iletileri, klavye, sürükleme
+src/island   adanın durum makinesi ve yerleşimi
+src/dock     dock, önizlemeler, görev çubuğu, simge takımı
+src/panels   sekmeler ve paneller
+src/services müzik, ses, pano, arama, ağ, bildirim...
+src/render   Composition ve Direct2D
+```
+
+## Gizlilik
+
+Sunucu, hesap, istatistik veya güncelleme denetimi yoktur. Her şey `tunek.exe` dosyasının yanındaki `data` klasöründe durur. İnternete yalnızca senin eklediğin özel sekmeler, yalnızca açıkken bağlanır. Ayrıntısı: [docs/gizlilik.md](docs/gizlilik.md).
+
+## Bilinen sınırlar
+
+- Yalnızca Windows 10 22H2'de denendi. Windows 11 desteği yazıldı ama gerçek bir Windows 11 bilgisayarda **henüz denenmedi**.
+- Pil paneli gerçek bir dizüstünde denenmedi.
+- Dock yalnızca ana ekrandadır. Simge üstü rozetler ve ilerleme çubukları gösterilmez.
+- Yönetici olarak çalışan bir pencere öndeyken Windows tuşu Windows'un kendi Başlat'ını açar.
+- Harici monitörün parlaklığı için monitör menüsünde DDC/CI açık olmalıdır.
+- Kendiliğinden güncellenmez; yeni sürümü aynı kurucuyla üstüne kurarsın, verilerin kalır.
+
+## Kaynaktan derleme
+
+[Rust](https://rustup.rs) ve Visual Studio C++ derleme araçları gerekir.
+
+```powershell
+cargo test
+powershell -ExecutionPolicy Bypass -File betikler\paketle.ps1
+```
+
+Kurucu ve zip `dist` klasörüne çıkar. `betikler/dene*.py` betikleri uygulamayı gerçek masaüstünde dener (Python, Pillow).
+
+## Lisans
+
+Kaynağı açık ve ücretsizdir: kullanabilir, inceleyebilir, değiştirebilir ve paylaşabilirsin. **Satamazsın.** Hukuki metin [LICENSE](LICENSE) dosyasındadır (MIT + Commons Clause).
+
+Ada fikri [PixelPerch](https://github.com/Rover1218/PixelPerch)'ten esinlenmiştir; kod, simge veya görsel alınmamıştır. Renk tonlarının çoğu [Radix Colors](https://www.radix-ui.com/colors)'tandır (MIT). Dock simgeleri resmî logo değildir; adı geçen ürünler sahiplerinin markalarıdır.
+
+---
+
+## English
+
+**Tünek** ("perch" in Turkish) gathers small everyday tools in two places: an *island* at the top centre of the screen that opens on hover (music, search, clipboard history, file shelf, notes, calendar with reminders, quick controls), and an optional *dock* that can replace the Windows taskbar (pinned and open apps, live previews, search on the Windows key, notifications, Wi-Fi, per-app volume). It is a single native Rust executable with no web view, account or telemetry, and uses about 14 MB of private memory with the dock on.
+
+**Install:** download `TunekKurulum.exe` from [Releases](https://github.com/turanakcann/tunek/releases/latest). It is unsigned, so SmartScreen may warn you. The interface follows your Windows language (Turkish or English). Tested on Windows 10 22H2 only; Windows 11 is supported in code but untested.
+
+**License:** source-available, free to use, modify and share, **not for sale** (MIT + Commons Clause).

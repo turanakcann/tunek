@@ -1,0 +1,53 @@
+# Bu bilgisayarda çalışan bir programın durumu. Kullanmak için bu dosyayı bir üst klasöre,
+# "sekmeler" içine kopyalayın, sonra Ayarlar > Sekmeler'den açın.
+ad = "Yerel sunucu"
+simge = "E7F8"
+yenile = 10
+
+[[kart]]
+ad = "Durum"
+adres = "http://127.0.0.1:8000/api/health"
+yol = "status"
+
+[[kart]]
+ad = "Sürüm"
+adres = "http://127.0.0.1:8000/api/health"
+yol = "version"
+
+[[kart]]
+ad = "Baskı sayısı"
+adres = "http://127.0.0.1:8000/api/stats"
+yol = "total"
+
+[[kart]]
+ad = "Başarı"
+adres = "http://127.0.0.1:8000/api/stats"
+yol = "success_rate"
+birim = "%"
+
+[[kart]]
+ad = "Toplam süre"
+adres = "http://127.0.0.1:8000/api/stats"
+yol = "recorded.minutes"
+birim = "dk"
+
+[[kart]]
+ad = "Filament"
+adres = "http://127.0.0.1:8000/api/stats"
+yol = "recorded.grams"
+birim = "g"
+
+[[kart]]
+ad = "En çok baskı"
+adres = "http://127.0.0.1:8000/api/stats"
+yol = "by_printer.0.name"
+
+[[kart]]
+ad = "Toplam maliyet"
+adres = "http://127.0.0.1:8000/api/stats"
+yol = "cost.total"
+
+[[dugme]]
+ad = "Aç"
+simge = "E774"
+ac = "http://localhost:5173"
