@@ -126,7 +126,7 @@ Sunucu, hesap veya istatistik yoktur. Her şey `tunek.exe` dosyasının yanında
 
 ## Bilinen sınırlar
 
-- Yalnızca Windows 10 22H2'de denendi. Windows 11 desteği yazıldı ama gerçek bir Windows 11 bilgisayarda **henüz denenmedi**.
+- Windows 10 ve Windows 11'de çalışır. Ayrıntılı denemeler Windows 10 22H2'de yapıldı; Windows 11'de bir sorun görürsen [bildir](https://github.com/turanakcann/tunek/issues).
 - Windows, Tünek açıkken kapatılırsa görev çubuğu "otomatik gizle" kipinde kalabilir; Tünek'i bir kez açıp kapatmak eski haline getirir.
 - Pil paneli gerçek bir dizüstünde denenmedi.
 - Dock yalnızca ana ekrandadır. Simge üstü rozetler ve ilerleme çubukları gösterilmez.
@@ -156,7 +156,7 @@ Ada fikri [PixelPerch](https://github.com/Rover1218/PixelPerch)'ten esinlenmişt
 
 **Tünek** ("perch" in Turkish) gathers small everyday tools in two places: an *island* at the top centre of the screen that opens on hover (music, search, clipboard history, file shelf, notes, calendar with reminders, quick controls), and a *dock* that can replace the Windows taskbar (pinned and open apps, live previews, search on the Windows key, notifications, Wi-Fi, per-app volume). It is a single native Rust executable with no web view, account or telemetry, and uses about 14 MB of private memory with the dock on.
 
-**Install:** download `TunekKurulum.exe` from [Releases](https://github.com/turanakcann/tunek/releases/latest). It is unsigned, so SmartScreen may warn you. Setup lets you pick the theme, colour and dock options (by default the dock is on and the Windows taskbar is hidden; it returns when Tünek quits), then a short guided tour shows you around (you can skip it in one click). The interface follows your Windows language (Turkish or English). Tested on Windows 10 22H2 only; Windows 11 is supported in code but untested.
+**Install:** download `TunekKurulum.exe` from [Releases](https://github.com/turanakcann/tunek/releases/latest). It is unsigned, so SmartScreen may warn you. Setup lets you pick the theme, colour and dock options (by default the dock is on and the Windows taskbar is hidden; it returns when Tünek quits), then a short guided tour shows you around (you can skip it in one click). The interface follows your Windows language (Turkish or English). Works on Windows 10 and Windows 11; detailed testing was done on Windows 10 22H2.
 
 **Updates:** from 1.8.0 on, Tünek asks GitHub once a day whether a newer version exists, tells you, and installs it in one click from Settings > Updates. Updates are signed and verified before they run. You can switch to automatic installs or turn the check off.
 
