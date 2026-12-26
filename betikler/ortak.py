@@ -1,5 +1,5 @@
 """Canlı deneme betiklerinin ortak yardımcıları."""
-import ctypes as C, ctypes.wintypes as W, shutil, subprocess, sys, threading, time, tkinter as tk
+import atexit, ctypes as C, ctypes.wintypes as W, shutil, subprocess, sys, tempfile, threading, time, tkinter as tk
 from pathlib import Path
 from PIL import ImageGrab
 
@@ -50,10 +50,20 @@ def put(x, y, wait, nudge=False):
 def start(config=""):
     """Kendi klasöründe başlatır: kullanıcının ayarlarına dokunmaz."""
     if u.FindWindowW("TunekAda", None): sys.exit("Tünek zaten çalışıyor; önce kapatın.")
-    home = out / "deneme"; shutil.rmtree(home, ignore_errors=True); (home / "data").mkdir(parents=True)
+    # Her seferinde yeni klasör: eskisini kullanıcı gerçekten kullanıyor olabilir.
+    home = Path(tempfile.mkdtemp(prefix="deneme-", dir=out)); (home / "data").mkdir()
+    atexit.register(clean, home)
     exe = shutil.copy(root / "target/release/tunek.exe", home)
     if config: (home / "data/config.toml").write_text(config, encoding="utf8")
     return subprocess.Popen([exe]), exe, home / "data/config.toml"
+
+def clean(home):
+    """Yalnızca bu çalışmanın açtığı klasörü siler."""
+    for _ in range(20):
+        if "--birak" in sys.argv: return
+        shutil.rmtree(home, ignore_errors=True)
+        if not home.exists(): return
+        time.sleep(0.2)
 
 def stop(p):
     if p.poll() is None and "--birak" not in sys.argv:

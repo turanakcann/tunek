@@ -42,6 +42,10 @@ pub enum Action {
     TabsFolder,
     /// Windows açılınca başlama.
     Startup(bool),
+    /// Tanıtım turunun adımı; sonuncudan sonrası turu bitirir.
+    Tour(usize),
+    /// Kurulum seçenekleri: devam et (`true`) veya vazgeç.
+    Finish(bool),
     /// Sabitlenmeyen pano kayıtlarını siler.
     ClearClips,
 }

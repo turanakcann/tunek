@@ -5,7 +5,7 @@ from ortak import *
 
 old = W.POINT(); u.GetCursorPos(C.byref(old))
 u.SetCursorPos(mid, 700)
-p, exe, conf = start()
+p, exe, conf = start('ekran = "ana"\n')
 try:
     time.sleep(1.5)
     h = u.FindWindowW("TunekAda", None)

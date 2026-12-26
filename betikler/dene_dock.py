@@ -12,6 +12,7 @@ def click(x, y, msg=0x202, wait=0.5):
     r = rect(dock()); u.PostMessageW(W.HWND(dock()), msg, 0, (y - r.top) << 16 | (x - r.left)); time.sleep(wait)
 
 old = W.POINT(); u.GetCursorPos(C.byref(old)); u.SetCursorPos(mid, 500)
+first = W.RECT(); u.SystemParametersInfoW(0x30, 0, C.byref(first), 0)
 # Kendi deneme pencerelerimiz: sabitleme ve öne getirme bunlarla denenir.
 code = "import tkinter as t;r=t.Tk();r.title('Tünek deneme %s');r.geometry('420x260+%s+300');r.after(90000,r.destroy);r.mainloop()"
 mine = []
@@ -57,5 +58,5 @@ try:
     a = usage(p)[2]; time.sleep(4); b = usage(p)[2]; print(f"   gizliyken 4 sn işlemci: {b - a:.0f} ms"); report("dock gizli", p)
 finally:
     u.SetCursorPos(old.x, old.y); stop(p); [m.terminate() for m in mine]
-time.sleep(0.5); u.SystemParametersInfoW(0x30, 0, C.byref(work), 0); check("yer geri verildi", work.bottom == 1040)
+time.sleep(0.5); u.SystemParametersInfoW(0x30, 0, C.byref(work), 0); check("yer geri verildi", work.bottom == first.bottom)
 sys.exit(bool(bad))

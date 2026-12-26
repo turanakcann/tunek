@@ -20,7 +20,7 @@ const NAV_W: f32 = 176.0;
 const LEFT: f32 = NAV_W + 28.0;
 const WIDTH: f32 = SIZE.0 - LEFT - 28.0;
 
-fn accent_name(a: Accent) -> &'static str {
+pub fn accent_name(a: Accent) -> &'static str {
     match a {
         Accent::Amber => t("Kehribar", "Amber"),
         Accent::Blue => t("Mavi", "Blue"),
@@ -31,7 +31,7 @@ fn accent_name(a: Accent) -> &'static str {
 }
 
 /// `c`'nin bir alanı değişmiş kopyasını taşıyan eylem.
-fn with(c: &Config, f: impl FnOnce(&mut Config)) -> Action {
+pub fn with(c: &Config, f: impl FnOnce(&mut Config)) -> Action {
     let mut c = c.clone();
     f(&mut c);
     Action::Set(c)
@@ -120,6 +120,7 @@ fn appearance(p: &Painter, c: &Config, edit: Option<&Field>) -> Result<()> {
 
 fn general(p: &Painter, c: &Config, startup: bool) -> Result<()> {
     title(p, 22.0, t("Dil", "Language"))?;
+    widgets::button(p, Rect::new(LEFT + WIDTH - 178.0, 16.0, 178.0, 30.0), t("Tanıtım turunu başlat", "Start the guided tour"), Action::Tour(0))?;
     let item = |v: Lang, s| (s, c.lang == v, with(c, |c| c.lang = v));
     widgets::segments(p, Rect::new(LEFT, 50.0, WIDTH, 38.0), &[
         item(Lang::System, "Windows"),

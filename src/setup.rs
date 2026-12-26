@@ -6,7 +6,9 @@
 //!   verileri bırakır.
 
 use crate::APP_NAME;
+use crate::config::Config;
 use crate::i18n::t;
+use crate::welcome::{self, Kind};
 use std::ffi::OsStr;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -29,6 +31,8 @@ pub const APP_ID: PCWSTR = w!("Tunek.Ada");
 const EXE: &str = "tunek.exe";
 const UNINSTALL: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Tunek";
 const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+/// Yeni kurulan kopya tanıtım turuyla açılır.
+pub const TOUR: &str = "--tur";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -85,13 +89,17 @@ pub fn run(task: Task) {
 fn install(confirm: bool) -> io::Result<()> {
     let (dir, me) = (home()?, env::current_exe()?);
     let to = dir.join(EXE);
+    let data = dir.join("data");
+    // Güncellemede seçenekler şimdiki ayarlarla gelir.
+    let old = Config::load(&data);
+    let fresh = old.is_none();
+    let mut config = old.clone().unwrap_or_else(Config::fresh);
     if confirm {
-        let q = t(
-            "Tünek bu kullanıcı için kurulsun mu?\n\nBaşlat menüsüne eklenir. Yönetici izni gerekmez.",
-            "Install Tünek for this user?\n\nIt is added to the Start menu. No administrator rights needed.",
-        );
-        if ask(q, MB_YESNO | MB_ICONQUESTION) != IDYES {
-            return Ok(());
+        let _queue = crate::app::prepare().map_err(io::Error::other)?;
+        let kind = if fresh { Kind::Install } else { Kind::Update };
+        match welcome::choose(config, kind).map_err(io::Error::other)? {
+            Some(c) => config = c,
+            None => return Ok(()),
         }
     }
     stop_running()?;
@@ -102,7 +110,14 @@ fn install(confirm: bool) -> io::Result<()> {
     }
     link(&to, &shortcut()?).map_err(io::Error::other)?;
     register(&to)?;
-    Command::new(&to).current_dir(&dir).spawn()?;
+    if old.as_ref() != Some(&config) {
+        config.save(&data)?;
+    }
+    // Açılışta taşınabilir bir kopya başlıyorsa artık bu başlasın.
+    if starts_other(startup_line().as_deref(), &to) {
+        write_startup(&to);
+    }
+    Command::new(&to).args(fresh.then_some(TOUR)).current_dir(&dir).spawn()?;
     Ok(())
 }
 
@@ -217,30 +232,42 @@ fn remove(confirm: bool) -> io::Result<()> {
     Ok(())
 }
 
-fn run_line() -> Option<String> {
-    Some(format!("\"{}\"", env::current_exe().ok()?.display()))
+fn run_line(exe: &Path) -> String {
+    format!("\"{}\"", exe.display())
 }
 
-/// Windows açılınca başlıyor mu? Kayıt bu exe'yi göstermeli.
-pub fn startup() -> bool {
+/// "Windows açılınca başlat" kaydında yazan komut.
+fn startup_line() -> Option<String> {
     let (mut b, mut n) = ([0u16; 1024], 2048u32);
     let r = unsafe {
         RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN), w!("Tunek"), RRF_RT_REG_SZ, None, Some(b.as_mut_ptr().cast()), Some(&mut n))
     };
-    r == ERROR_SUCCESS && run_line().is_some_and(|l| l.eq_ignore_ascii_case(&String::from_utf16_lossy(&b[..(n as usize / 2).saturating_sub(1)])))
+    (r == ERROR_SUCCESS).then(|| String::from_utf16_lossy(&b[..(n as usize / 2).saturating_sub(1)]))
+}
+
+fn starts_other(line: Option<&str>, exe: &Path) -> bool {
+    line.is_some_and(|l| !l.eq_ignore_ascii_case(&run_line(exe)))
+}
+
+/// Windows açılınca başlıyor mu? Kayıt bu exe'yi göstermeli.
+pub fn startup() -> bool {
+    let (Some(l), Ok(me)) = (startup_line(), env::current_exe()) else { return false };
+    !starts_other(Some(&l), &me)
+}
+
+fn write_startup(exe: &Path) {
+    if let Err(e) = set(RUN, "Tunek", &run_line(exe)) {
+        eprintln!("başlangıç ayarı yazılamadı: {e}");
+    }
 }
 
 pub fn set_startup(on: bool) {
-    let done = if on {
-        run_line().ok_or_else(|| io::Error::other("exe yolu yok")).and_then(|l| set(RUN, "Tunek", &l))
-    } else {
+    if !on {
         unsafe {
             let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN), w!("Tunek"));
         }
-        Ok(())
-    };
-    if let Err(e) = done {
-        eprintln!("başlangıç ayarı yazılamadı: {e}");
+    } else if let Ok(me) = env::current_exe() {
+        write_startup(&me);
     }
 }
 
@@ -256,5 +283,13 @@ mod tests {
         assert_eq!(t(r"C:\x\tunek.exe", &["--kur"]), Some(Task::Install { ask: false }));
         assert_eq!(t(r"C:\x\tunek.exe", &["--kaldir"]), Some(Task::Remove { ask: true }));
         assert_eq!(t(r"C:\x\tunek.exe", &["--kaldir", "--sessiz"]), Some(Task::Remove { ask: false }));
+    }
+    #[test]
+    fn acilis_kaydi_baska_kopyayi_gosteriyorsa_duzeltilir() {
+        let me = Path::new(r"C:\P\Tunek\tunek.exe");
+        assert!(starts_other(Some(r#""C:\zip\tunek.exe""#), me));
+        assert!(!starts_other(Some(r#""c:\p\tunek\TUNEK.exe""#), me));
+        // Kapalıysa kapalı kalır.
+        assert!(!starts_other(None, me));
     }
 }

@@ -123,6 +123,13 @@ impl Default for Config {
 }
 
 impl Config {
+    /// Yeni kurulumun ayarları: dock hep görünür ve Windows çubuğunun yerini
+    /// alır. `default` ise eksik anahtarlar içindir ve temkinlidir: eski bir
+    /// ayar dosyası güncellemeden sonra kimsenin görev çubuğunu gizlemesin.
+    pub fn fresh() -> Self {
+        Self { dock: true, dock_auto: false, dock_alone: true, ..Self::default() }
+    }
+
     pub fn parse(text: &str) -> Result<Self, toml::de::Error> {
         let t: Table = text.parse()?;
         let word = |k: &str| t.get(k).and_then(Value::as_str);
@@ -285,6 +292,16 @@ mod tests {
         assert_eq!(c.tabs, [PanelId::Notes]);
         assert_eq!(Config::parse("").unwrap(), Config::default());
         assert!(Config::parse("tema = = ").is_err());
+    }
+
+    #[test]
+    fn yeni_kurulum_docku_acar_eski_dosya_acmaz() {
+        let c = Config::fresh();
+        assert!(c.dock && !c.dock_auto && c.dock_alone && c.dock_win && c.dock_art);
+        assert_eq!((c.accent, c.dock_side), (Accent::Amber, DockSide::Center));
+        assert_eq!(Config::parse(&c.write()).unwrap(), c);
+        let old = Config::parse("tema = 'koyu'").unwrap();
+        assert!(!old.dock && !old.dock_alone);
     }
 
     #[test]

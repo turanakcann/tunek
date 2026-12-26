@@ -29,7 +29,7 @@ Bunu yaparken bilgisayarı yormaz: arka planda web görünümü, hizmet veya hes
 
 | Sekme | Ne işe yarar |
 |---|---|
-| **Bugün** | Saat, tarih, hafta |
+| **Bugün** | Saat, tarih ve günün planları. Haftadan bir güne tıklayınca o günün planları görünür |
 | **Müzik** | Çalan parça, ileri/geri/duraklat, zaman çubuğu, oynatıcılar arası geçiş |
 | **Arama** | <kbd>Alt</kbd>+<kbd>Boşluk</kbd>: uygulamalar, Windows ayarları, dosyalar |
 | **Pano** | Son 100 kopya; sabitleme ve arama. Diskte şifrelidir |
@@ -43,7 +43,7 @@ Bunu yaparken bilgisayarı yormaz: arka planda web görünümü, hizmet veya hes
 
 ![Dock](docs/gorsel/dock.png)
 
-Başta kapalıdır; **Ayarlar > Dock**'tan açılır.
+Yeni kurulumda açık gelir ve Windows görev çubuğunun yerini alır. Kurarken kapatabilir, sonradan **Ayarlar > Dock**'tan değiştirebilirsin.
 
 - Sabitlediğin ve açık olan uygulamalar, canlı pencere önizlemeleri
 - <kbd>Windows</kbd> tuşu dock'un üstünde aramayı açar. Win+E gibi kısayollar değişmez, Windows'un Başlat'ı <kbd>Ctrl</kbd>+<kbd>Esc</kbd> ile gelir
@@ -65,13 +65,25 @@ Koyu ve açık tema, beş vurgu rengi, Türkçe ve İngilizce arayüz. **Liquid 
 Windows 10 (2004 ve sonrası) veya Windows 11, 64 bit.
 
 1. [Son sürümden](https://github.com/turanakcann/tunek/releases/latest) **`TunekKurulum.exe`** dosyasını indir ve aç.
-2. "Evet" de. Yönetici izni istemez, Başlat menüsüne eklenir.
-3. İmleci ekranın üst ortasına götür.
+2. Temayı, rengi ve dock'u seç, **Kur**'a bas. Yönetici izni istemez, Başlat menüsüne eklenir.
+3. Tünek açılınca kısa bir tur adayı ve dock'u yerinde gösterir. İstediğin an geçebilirsin; tepsi simgesinden veya **Ayarlar > Genel**'den yeniden açılır.
+
+![Kurulum seçenekleri ve tanıtım turu](docs/gorsel/kurulum.png)
+
+| Kurulum seçeneği | Başta |
+|---|---|
+| Tema ve renk | Koyu, kehribar |
+| Ekranın altında dock göster | Açık, ortada |
+| Windows görev çubuğunu otomatik gizle | Açık |
+| Windows tuşu dock'ta arama açsın | Açık |
+| Uygulamalarda Tünek simgeleri | Açık |
+
+Eski bir sürümün üstüne kurarken bu ekran senin şimdiki ayarlarınla gelir.
 
 > [!NOTE]
 > Dosya imzalı olmadığı için Windows SmartScreen uyarabilir: **Ek bilgi > Yine de çalıştır**. İndirdiğin dosyayı sürüm sayfasındaki `SHA256SUMS.txt` ile karşılaştırabilirsin.
 
-**Kurmadan denemek için** aynı sayfadaki zip'i bir klasöre çıkar ve `tunek.exe` dosyasını aç.
+**Kurmadan denemek için** aynı sayfadaki zip'i bir klasöre çıkar ve `tunek.exe` dosyasını aç; aynı seçenekler ilk açılışta sorulur.
 
 **Kaldırmak için** Windows Ayarları > Uygulamalar > Tünek. Ayarlar, duraklatma ve çıkış, saatin yanındaki Tünek simgesindedir.
 
@@ -105,6 +117,7 @@ Sunucu, hesap, istatistik veya güncelleme denetimi yoktur. Her şey `tunek.exe`
 ## Bilinen sınırlar
 
 - Yalnızca Windows 10 22H2'de denendi. Windows 11 desteği yazıldı ama gerçek bir Windows 11 bilgisayarda **henüz denenmedi**.
+- Windows, Tünek açıkken kapatılırsa görev çubuğu "otomatik gizle" kipinde kalabilir; Tünek'i bir kez açıp kapatmak eski haline getirir.
 - Pil paneli gerçek bir dizüstünde denenmedi.
 - Dock yalnızca ana ekrandadır. Simge üstü rozetler ve ilerleme çubukları gösterilmez.
 - Yönetici olarak çalışan bir pencere öndeyken Windows tuşu Windows'un kendi Başlat'ını açar.
@@ -132,8 +145,8 @@ Ada fikri [PixelPerch](https://github.com/Rover1218/PixelPerch)'ten esinlenmişt
 
 ## English
 
-**Tünek** ("perch" in Turkish) gathers small everyday tools in two places: an *island* at the top centre of the screen that opens on hover (music, search, clipboard history, file shelf, notes, calendar with reminders, quick controls), and an optional *dock* that can replace the Windows taskbar (pinned and open apps, live previews, search on the Windows key, notifications, Wi-Fi, per-app volume). It is a single native Rust executable with no web view, account or telemetry, and uses about 14 MB of private memory with the dock on.
+**Tünek** ("perch" in Turkish) gathers small everyday tools in two places: an *island* at the top centre of the screen that opens on hover (music, search, clipboard history, file shelf, notes, calendar with reminders, quick controls), and a *dock* that can replace the Windows taskbar (pinned and open apps, live previews, search on the Windows key, notifications, Wi-Fi, per-app volume). It is a single native Rust executable with no web view, account or telemetry, and uses about 14 MB of private memory with the dock on.
 
-**Install:** download `TunekKurulum.exe` from [Releases](https://github.com/turanakcann/tunek/releases/latest). It is unsigned, so SmartScreen may warn you. The interface follows your Windows language (Turkish or English). Tested on Windows 10 22H2 only; Windows 11 is supported in code but untested.
+**Install:** download `TunekKurulum.exe` from [Releases](https://github.com/turanakcann/tunek/releases/latest). It is unsigned, so SmartScreen may warn you. Setup lets you pick the theme, colour and dock options (by default the dock is on and the Windows taskbar is hidden; it returns when Tünek quits), then a short guided tour shows you around. The interface follows your Windows language (Turkish or English). Tested on Windows 10 22H2 only; Windows 11 is supported in code but untested.
 
 **License:** source-available, free to use, modify and share, **not for sale** (MIT + Commons Clause).

@@ -2,7 +2,7 @@
 
 - `cargo test`, `cargo clippy -- -D warnings`, `python betikler/dene.py` (gerçek masaüstünde dener; imleci oynatır ve geri koyar, yaklaşık 60 sn; çalışan Tünek önce kapatılmalı).
 - `python betikler/dene_medya.py`: müzik, ses, bildirim ve ayar çubuğu (yaklaşık 60 sn). Sessiz parça çalar, sesi ve Caps Lock'u geri koyar; radyolara dokunmaz.
-- Öteki canlı denemeler (hepsi `betikler/`, teker teker koşulur, kendi klasöründe başlar): `dene_arama.py`, `dene_takvim.py`, `dene_ozel.py`, `dene_dock.py`, `dene_windows.py` (Windows tuşu), `dene_panel.py` (aramanın işlem bölmesi, bildirimler, bağlantılar; ağa ve bildirimlere dokunmaz), `dene_dock_panel.py` (ses, takvim, güç, sağ tık menüsü; ana sesi ve güç kipini kısaca değiştirip geri koyar), `dene_cam.py` (Liquid Glass; on renk/tema birleşiminin kontrastını ekrandan ölçer), `dene_simge.py` (dock düğmeleri ve simge penceresi; Windows çubuğunu da kısa süre gizler), `olc_hiz.py` (hız), `dene_baslangic.py`. `dene_cubuk.py` Windows görev çubuğunu gerçekten gizler ve geri getirir; kullanıcıya önce haber ver.
+- Öteki canlı denemeler (hepsi `betikler/`, teker teker koşulur, kendi klasöründe başlar): `dene_arama.py`, `dene_takvim.py`, `dene_ozel.py`, `dene_dock.py`, `dene_windows.py` (Windows tuşu), `dene_panel.py` (aramanın işlem bölmesi, bildirimler, bağlantılar; ağa ve bildirimlere dokunmaz), `dene_dock_panel.py` (ses, takvim, güç, sağ tık menüsü; ana sesi ve güç kipini kısaca değiştirip geri koyar), `dene_cam.py` (Liquid Glass; on renk/tema birleşiminin kontrastını ekrandan ölçer), `dene_simge.py` (dock düğmeleri ve simge penceresi; Windows çubuğunu da kısa süre gizler), `olc_hiz.py` (hız), `dene_baslangic.py` (kurulum seçenekleri, tur, Bugün'deki planlar; sonda Windows çubuğunu birkaç saniye gizler). `dene_cubuk.py` Windows görev çubuğunu gerçekten gizler ve geri getirir; kullanıcıya önce haber ver.
 - `betikler/paketle.ps1`: `dist` içine kurucu ve zip. `betikler/dene_kurulum.ps1`: kur/kaldır döngüsü; Claude uygulamasının AppData yönlendirmesi yüzünden normal terminalde koşulmalı.
 - `cargo test ekranlar -- --ignored --nocapture`: gerçek monitörün parlaklığını kısaca dener.
 - Görünümü penceresiz görmek: `TUNEK_RESIM=<klasör> cargo test her_gorunum`, sonra `python betikler/resim.py`. `TUNEK_SADE=1` renkli şeritler yerine tek renk zemin çizer (README görselleri).
@@ -16,6 +16,10 @@
 - Kod içi yorumlar ve arayüz Türkçe; yorum nedeni anlatır.
 
 ## Zaman kaybettiren tuzaklar
+
+- `Config::default()` eksik anahtarlar içindir ve temkinli kalır; yeni kurulumun değerleri `Config::fresh()`. Karıştırılırsa güncelleme birinin görev çubuğunu gizler.
+- Denemeler her seferinde yeni bir `.tmp/deneme-*` klasöründe koşar. Sabit klasör silinirken kullanıcının açılışta başlayan kopyasının verisi gitmişti: canlı denemeden önce çalışan Tünek'in yoluna ve `Run` kaydına bak.
+- Windows kapanırken Explorer çubuğun durumunu geri almayabilir; kayıt dosyası kalır ve sonraki açılış-kapanışta düzelir. Deneme çalışma alanını sabit 1040 sanmasın.
 
 - Composition'ın yay (NaturalMotion) animasyonu geometri üzerinde hiç bitmiyor: saniyede ~150 mesaj, boşta %4 işlemci. Bezier eğrili anahtar kare kullan.
 - Donanım Direct3D aygıtı AMD sürücüsünü yükler (+22 MB). WARP kullan; animasyonu zaten DWM yapıyor.

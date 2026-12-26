@@ -42,7 +42,7 @@ impl App {
 
     /// Dock'un üstünde açılan bir pencere kapandı; dock yine gizlenebilir.
     pub(super) fn let_dock_go(&mut self) {
-        let busy = self.launcher.is_some() || self.icon_box.is_some();
+        let busy = self.launcher.is_some() || self.icon_box.is_some() || self.near() == Some(crate::tour::Near::Dock);
         if let Some(d) = self.dock.as_mut().filter(|_| !busy) {
             d.state.hold(false, unsafe { GetTickCount64() });
         }

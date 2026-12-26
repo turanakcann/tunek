@@ -128,7 +128,7 @@ mod tests {
     use crate::services::{View, audio::Level, devices::State, media::{Cover, Track}};
     use crate::ui::closed::{self, Popup};
     use crate::ui::field::Field;
-    use crate::{i18n, settings, ui::{painter::Align, tabs, widgets}};
+    use crate::{i18n, settings, tour, welcome::{self, Kind as Setup}, ui::{painter::Align, tabs, widgets}};
     use std::sync::Arc;
     use windows::Win32::Graphics::Direct2D::Common::*;
     use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
@@ -356,6 +356,14 @@ mod tests {
                     }
                     let edit = Field::number(42, 3);
                     picture(&d, &name("ayar-yaz"), settings::SIZE, scale, pal, |p| settings::draw(p, &c, &Look { edit: Some(&edit), ..Look::default() }));
+                    for kind in [Setup::Install, Setup::Update, Setup::Start] {
+                        let c = Config { theme, accent, ..Config::fresh() };
+                        let c = if kind == Setup::Start { Config { dock: false, ..c } } else { c };
+                        picture(&d, &name(&format!("kurulum-{kind:?}")), welcome::SIZE, scale, pal, |p| { p.clear(pal.glass); welcome::draw(p, &c, kind) });
+                    }
+                    for at in 0..8 {
+                        picture(&d, &name(&format!("tur{at}")), tour::SIZE, scale, pal, |p| tour::paint(p, &Config { theme, accent, ..Config::fresh() }, at));
+                    }
                     for page in 0..6 {
                         picture(&d, &name(&format!("ayar{page}")), settings::SIZE, scale, pal, |p| settings::draw(p, &c, &Look { page, taken: [true, false], ..Look::default() }));
                     }

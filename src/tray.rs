@@ -16,6 +16,7 @@ pub const BALLOON_CLICK: u32 = WM_USER + 5;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Choice {
     Settings,
+    Tour,
     Pause,
     Quit,
 }
@@ -76,6 +77,7 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<Choice> {
         let menu = CreatePopupMenu().ok()?;
         let pause = if paused { t(w!("Devam et"), w!("Resume")) } else { t(w!("Duraklat"), w!("Pause")) };
         let _ = AppendMenuW(menu, MF_STRING, 3, t(w!("Ayarlar"), w!("Settings")));
+        let _ = AppendMenuW(menu, MF_STRING, 4, t(w!("Tanıtım turu"), w!("Guided tour")));
         let _ = AppendMenuW(menu, MF_STRING, 1, pause);
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
         let _ = AppendMenuW(menu, MF_STRING, 2, t(w!("Çıkış"), w!("Quit")));
@@ -89,6 +91,7 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<Choice> {
             1 => Some(Choice::Pause),
             2 => Some(Choice::Quit),
             3 => Some(Choice::Settings),
+            4 => Some(Choice::Tour),
             _ => None,
         }
     }

@@ -17,6 +17,7 @@ Windows 10 22H2, 1920x1080 %100, release derlemesi, `betikler/dene.py`.
 | 2026-12-23 | 1.4.1, aramada Tünek simgeleri | 12,2 MB (dock açık) | arama 21,2 MB (aynı koşulda 1.4.0: 20,3) | ölçülmedi | arama başına işlemci 786 ms (1.4.0: 880) |
 | 2026-12-23 | 1.6.0, Liquid Glass | 13,4 MB (dock açık; düz zeminde 11,7) | ses 13,8, ada 13,7 MB | ölçülmedi | boşta 5 sn'de 0 ms; arkada hareket varken DWM ortalama %14 (düz %9, Tünek kapalı %13; tek çekirdek, 6 örnek, oynak) |
 | 2026-12-23 | 1.5.0, ses, takvim, güç, menü | 11,4 MB (dock açık) | ses 12,6, takvim 16,6, güç 18,8 MB (art arda açılınca) | 17,0 MB (paneller kapandıktan sonra) | ses paneli açıkken 5 sn'de 31 ms, boşta 0 ms |
+| 2026-12-26 | 1.7.0, planlar, kurulum seçenekleri, tur | 8,6 MB (dock kapalı), 15,5 MB (dock açık, önizlemeden sonra) | ada 10,1, arama 16,2, pano 17,8 MB | 10,0 MB; turdan sonra 16,0 MB (dock açık) | dock açıkken 5 sn'de 0 ms |
 
 Parça çalarken ada kapalıysa işlemci 6 saniyede 0 ms.
 

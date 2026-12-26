@@ -76,10 +76,6 @@ impl Reminders {
         new
     }
 
-    pub fn next(&self) -> Option<&Reminder> {
-        self.items.iter().find(|r| !r.rung)
-    }
-
     pub fn on(&self, day: NaiveDate) -> bool {
         self.items.iter().any(|r| r.at.date() == day)
     }
@@ -101,7 +97,7 @@ mod tests {
         let mut r = Reminders::load(&t.0);
         r.add(at(15, 0), "geç".into());
         r.add(at(14, 0), "erken".into());
-        assert_eq!(r.next().unwrap().text, "erken");
+        assert_eq!(r.items[0].text, "erken");
         assert!(r.due(at(13, 59)).is_empty());
         // Program kapalıyken kaçan da açılışta çalar.
         let mut r = Reminders::load(&t.0);

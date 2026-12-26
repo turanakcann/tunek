@@ -4,6 +4,7 @@ mod bar;
 mod icons;
 mod input;
 mod launch;
+mod guide;
 
 use crate::island::cover;
 use crate::action::{Action, Slider};
@@ -25,7 +26,8 @@ use crate::services::icons::Icons;
 use crate::services::reminders::Reminders;
 use crate::services::shelf::Shelf;
 use crate::services::{Bell, View, caps};
-use crate::settings::window::SettingsWindow;
+use crate::settings::{self, window::SettingsWindow};
+use crate::tour::Tour;
 use crate::tray::{self, Choice, WM_TRAY};
 use crate::ui::painter::Hits;
 use crate::ui::closed::{self, Popup};
@@ -33,10 +35,11 @@ use crate::ui::field::{Field, Key};
 use crate::ui::tabs;
 use crate::render::glass;
 use crate::ui::theme::Palette;
+use windows::System::DispatcherQueueController;
 use windows::UI::ViewManagement::UISettings;
 use crate::ui::widgets;
 use crate::winkey::{self, WinKey};
-use crate::{drag, shell, watch};
+use crate::{drag, shell, watch, welcome};
 use chrono::{Local, NaiveDateTime, Timelike};
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -121,8 +124,8 @@ struct App {
     reminders: Reminders,
     /// Çalan hatırlatıcı; kullanıcı adayı açana kadar kapalı adada durur.
     alarm: Option<Popup>,
-    /// Son Windows bildirimi ilk açılış tanıtımıydı.
-    hello: bool,
+    /// Tanıtım turu; yalnızca sürerken.
+    tour: Option<Tour>,
     /// Klavye adada mı; ondan önce hangi pencere öndeydi.
     typing: bool,
     before: HWND,
@@ -182,15 +185,33 @@ fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
     APP.with(|a| a.try_borrow_mut().ok()?.as_mut().map(f))
 }
 
-pub fn run() -> Result<()> {
+/// Pencere açacak iş parçacığının hazırlığı; dönen değer pencerelerle yaşamalı.
+pub fn prepare() -> Result<DispatcherQueueController> {
     unsafe {
         RoInitialize(RO_INIT_SINGLETHREADED)?;
         // Composition bu iş parçacığında bir dağıtıcı ister.
-        let _queue = CreateDispatcherQueueController(DispatcherQueueOptions {
+        CreateDispatcherQueueController(DispatcherQueueOptions {
             dwSize: size_of::<DispatcherQueueOptions>() as u32,
             threadType: DQTYPE_THREAD_CURRENT,
             apartmentType: DQTAT_COM_NONE,
-        })?;
+        })
+    }
+}
+
+/// `tour`: açılınca tanıtım turu başlasın.
+pub fn run(mut tour: bool) -> Result<()> {
+    let _queue = prepare()?;
+    let dir = config::data_dir();
+    if !dir.join("config.toml").exists() {
+        // Kurulmadan açılan kopya: seçenekler ilk açılışta sorulur.
+        i18n::set_english(!i18n::windows_is_turkish());
+        let Some(c) = welcome::choose(Config::fresh(), welcome::Kind::Start)? else { return Ok(()) };
+        if let Err(e) = c.save(&dir) {
+            eprintln!("ayar yazılamadı: {e}");
+        }
+        tour = true;
+    }
+    unsafe {
         let me: HINSTANCE = GetModuleHandleW(None)?.into();
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(wndproc),
@@ -204,12 +225,10 @@ pub fn run() -> Result<()> {
             CLASS, w!("Tünek"), WS_POPUP, 0, 0, 10, 10, None, None, Some(me), None,
         )?;
         MAIN.set(hwnd);
-        let dir = config::data_dir();
         let tabs_dir = dir.join(TABS);
         let _ = std::fs::create_dir_all(&tabs_dir);
         // Ayarlar özel sekmelerin adını anar; önce onlar okunur.
         custom::load(&tabs_dir);
-        let first = !dir.join("config.toml").exists();
         let config = Config::load(&dir).unwrap_or_default();
         watch::start(&dir, hwnd, WM_CONFIG);
         watch::start(&tabs_dir, hwnd, WM_CONFIG);
@@ -242,7 +261,7 @@ pub fn run() -> Result<()> {
             shelf,
             reminders,
             alarm: None,
-            hello: first,
+            tour: None,
             icons: Icons::start(Bell::new(hwnd, WM_PANEL), 32),
             typing: false,
             before: HWND::default(),
@@ -274,10 +293,8 @@ pub fn run() -> Result<()> {
         app.adopt();
         app.place()?;
         app.look();
-        if first {
-            app.save(&app.config);
-            let hint = t("Açmak için imleci ekranın üst ortasına getir. Ayarlar ve çıkış saatin yanındaki simgede.", "Move the pointer to the top centre of the screen to open it. Settings and Quit are in the icon by the clock.");
-            tray::say(hwnd, t("Tünek hazır", "Tünek is ready"), hint);
+        if tour {
+            app.tour_to(0);
         }
         APP.set(Some(app));
         report(AddClipboardFormatListener(hwnd));
@@ -390,7 +407,6 @@ impl App {
     fn ring(&mut self, now: NaiveDateTime) {
         let due = self.reminders.due(now);
         let Some(last) = due.last() else { return };
-        self.hello = false;
         for r in &due {
             tray::say(self.hwnd, &r.text, &when_text(r.at, now));
         }
@@ -608,17 +624,20 @@ impl App {
         self.redraw();
         self.moved_screens();
         self.apply();
+        self.draw_tour();
     }
 
     fn act(&mut self, action: Action) {
         match action {
-            Action::Tab(id) if id != self.tab => {
+            Action::Tab(id) if id != self.tab && self.config.tabs.contains(&id) => {
                 self.pick(id);
                 self.draw_open();
                 self.apply();
             }
             Action::Tab(_) => {}
             Action::Settings => self.open_settings(),
+            Action::Tour(n) => self.tour_to(n),
+            Action::Finish(_) => {}
             Action::Slide(_) | Action::Text(_) => {}
             Action::Panel(a) => {
                 self.ask(|p, c| p.act(a, c));
@@ -783,7 +802,7 @@ impl App {
 
     fn open_settings(&mut self) {
         if self.settings.is_none() {
-            match SettingsWindow::open(self.core.clone(), self.monitor, Some(settings_proc)) {
+            match SettingsWindow::open(self.core.clone(), self.monitor, Some(settings_proc), settings::window::CLASS, settings::SIZE) {
                 Ok(w) => self.settings = Some(w),
                 Err(e) => return report::<()>(Err(e)),
             }
@@ -913,6 +932,7 @@ impl App {
 
     /// Yarım kalan yazı diske insin.
     fn finish(&mut self) {
+        self.tour = None;
         if std::mem::take(&mut self.opened) {
             self.ask(|p, c| p.close(c));
         }
@@ -1210,13 +1230,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         }
         WM_TRAY if lp.0 as u32 == tray::BALLOON_CLICK => {
             with(|a| {
-                // Hatırlatıcı bildirimi takvimi, tanıtım bildirimi ayarları açar.
-                if a.hello {
-                    a.open_settings();
-                } else {
-                    a.alarm = None;
-                    a.summon(PanelId::Calendar);
-                }
+                a.alarm = None;
+                a.summon(PanelId::Calendar);
             });
         }
         WM_TRAY if matches!(lp.0 as u32, WM_RBUTTONUP | WM_LBUTTONUP) => {
@@ -1231,6 +1246,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                 }
                 Some(Choice::Settings) => {
                     with(App::open_settings);
+                }
+                Some(Choice::Tour) => {
+                    with(|a| a.tour_to(0));
                 }
                 Some(Choice::Quit) => unsafe {
                     let _ = DestroyWindow(hwnd);

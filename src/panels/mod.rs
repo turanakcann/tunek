@@ -209,7 +209,7 @@ fn header(p: &Painter, area: Rect, name: &str, settings: Act) -> Result<()> {
 
 pub fn make(id: PanelId) -> Box<dyn Panel> {
     match id {
-        PanelId::Today => Box::new(today::Today),
+        PanelId::Today => Box::new(today::Today::default()),
         PanelId::Music => Box::new(music::Music),
         PanelId::Controls => Box::new(controls::Controls),
         PanelId::Search => Box::new(search::Search::new()),

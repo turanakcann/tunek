@@ -16,9 +16,11 @@ mod settings;
 mod setup;
 mod shell;
 mod store;
+mod tour;
 mod tray;
 mod ui;
 mod watch;
+mod welcome;
 mod winkey;
 mod winver;
 
@@ -57,7 +59,7 @@ fn main() {
         // İkinci açılış, çalışan kopyanın ayarlarını öne getirir.
         return app::show_running();
     }
-    if let Err(e) = app::run() {
+    if let Err(e) = app::run(args.iter().any(|a| a == setup::TOUR)) {
         fail(&format!("Tünek başlatılamadı.\n{e}"));
     }
 }
