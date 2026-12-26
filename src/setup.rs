@@ -292,4 +292,12 @@ mod tests {
         // Kapalıysa kapalı kalır.
         assert!(!starts_other(None, me));
     }
+    #[test]
+    fn exe_bilgisindeki_surum_paketinkiyle_ayni() {
+        let (rc, v) = (include_str!("../res/app.rc"), env!("CARGO_PKG_VERSION"));
+        let comma = v.replace('.', ",");
+        for line in [format!("FILEVERSION {comma},0"), format!("PRODUCTVERSION {comma},0"), format!("\"FileVersion\", \"{v}\""), format!("\"ProductVersion\", \"{v}\"")] {
+            assert!(rc.contains(&line), "app.rc: {line}");
+        }
+    }
 }
