@@ -66,9 +66,9 @@ Windows 10 (2004 ve sonrası) veya Windows 11, 64 bit.
 
 1. [Son sürümden](https://github.com/turanakcann/tunek/releases/latest) **`TunekKurulum.exe`** dosyasını indir ve aç.
 2. Temayı, rengi ve dock'u seç, **Kur**'a bas. Yönetici izni istemez, Başlat menüsüne eklenir.
-3. Tünek açılınca kısa bir tur adayı ve dock'u yerinde gösterir. İstediğin an geçebilirsin; tepsi simgesinden veya **Ayarlar > Genel**'den yeniden açılır.
+3. İlk kurulumda Tünek kısa bir turla açılır: **Tura başla** adayı ve dock'u yerinde gösterir, **Turu atla** tek tıkla kapatır. Tur sonradan tepsi simgesinden veya **Ayarlar > Genel**'den yeniden açılır.
 
-![Kurulum seçenekleri ve tanıtım turu](docs/gorsel/kurulum.png)
+![Kurulum seçenekleri, tanıtım turu ve güncelleme sayfası](docs/gorsel/kurulum.png)
 
 | Kurulum seçeneği | Başta |
 |---|---|
@@ -77,6 +77,7 @@ Windows 10 (2004 ve sonrası) veya Windows 11, 64 bit.
 | Windows görev çubuğunu otomatik gizle | Açık |
 | Windows tuşu dock'ta arama açsın | Açık |
 | Uygulamalarda Tünek simgeleri | Açık |
+| Yeni sürüm çıkınca haber ver | Açık |
 
 Eski bir sürümün üstüne kurarken bu ekran senin şimdiki ayarlarınla gelir.
 
@@ -87,6 +88,14 @@ Eski bir sürümün üstüne kurarken bu ekran senin şimdiki ayarlarınla gelir
 
 **Kaldırmak için** Windows Ayarları > Uygulamalar > Tünek. Ayarlar, duraklatma ve çıkış, saatin yanındaki Tünek simgesindedir.
 
+### Güncelleme
+
+1.8.0'dan başlayarak yeni sürümler Tünek'in içinden kurulur. Daha eski bir sürüm kullanıyorsan 1.8.0'ı bir kez elle, üstüne kur.
+
+Tünek açılışta ve günde bir kez GitHub'daki son sürüme bakar. Yenisi varsa bir kez bildirim gösterir; **Ayarlar > Güncelleme** sayfasında yenilikleri okuyup **Şimdi güncelle**'ye basarsın. Dosya iner, doğrulanır, kurulur ve Tünek yeniden açılır. Ayarların, notların ve planların kalır. Aynı sayfadan "Kendiliğinden kur" veya "Bakma" seçilebilir.
+
+Her sürüm imzalanır ve imzası tutmayan dosya kurulmaz. Kurmadan kullanılan (zip) kopya yalnızca haber verir ve indirme sayfasını açar.
+
 ## Nasıl çalışır?
 
 Tünek, Rust ile sıfırdan yazıldı ve doğrudan Windows'un kendi parçalarını kullanır:
@@ -96,6 +105,7 @@ Tünek, Rust ile sıfırdan yazıldı ve doğrudan Windows'un kendi parçaların
 | Çizim | Direct2D ve DirectWrite. Yalnızca içerik değişince çizilir |
 | Animasyon ve bulanıklık | Windows Composition. İşi Windows'un masaüstü yöneticisi yapar, Tünek kare başına çalışmaz |
 | Müzik, ses, bildirim, ağ | Windows'un kendi arayüzleri; olay gelince uyanır |
+| Güncelleme | İmzalı bildirim (ECDSA P-256) ve SHA-256; ağ ve şifreleme Windows'un kendi arayüzleriyle |
 | Yavaş işler | Ayrı iş parçacıklarında; arayüz beklemez |
 | Görev çubuğu | Eski durum gizlenmeden önce diske yazılır, ayrı bir gözcü süreç çökmede geri getirir |
 
@@ -112,7 +122,7 @@ src/render   Composition ve Direct2D
 
 ## Gizlilik
 
-Sunucu, hesap, istatistik veya güncelleme denetimi yoktur. Her şey `tunek.exe` dosyasının yanındaki `data` klasöründe durur. İnternete yalnızca senin eklediğin özel sekmeler, yalnızca açıkken bağlanır. Ayrıntısı: [docs/gizlilik.md](docs/gizlilik.md).
+Sunucu, hesap veya istatistik yoktur. Her şey `tunek.exe` dosyasının yanındaki `data` klasöründe durur. İnternete iki şey için bağlanır: yeni sürüm var mı diye GitHub'a bakmak (kapatılabilir) ve senin eklediğin özel sekmeler (yalnızca açıkken). Ayrıntısı: [docs/gizlilik.md](docs/gizlilik.md).
 
 ## Bilinen sınırlar
 
@@ -122,7 +132,6 @@ Sunucu, hesap, istatistik veya güncelleme denetimi yoktur. Her şey `tunek.exe`
 - Dock yalnızca ana ekrandadır. Simge üstü rozetler ve ilerleme çubukları gösterilmez.
 - Yönetici olarak çalışan bir pencere öndeyken Windows tuşu Windows'un kendi Başlat'ını açar.
 - Harici monitörün parlaklığı için monitör menüsünde DDC/CI açık olmalıdır.
-- Kendiliğinden güncellenmez; yeni sürümü aynı kurucuyla üstüne kurarsın, verilerin kalır.
 
 ## Kaynaktan derleme
 
@@ -133,7 +142,7 @@ cargo test
 powershell -ExecutionPolicy Bypass -File betikler\paketle.ps1
 ```
 
-Kurucu ve zip `dist` klasörüne çıkar. `betikler/dene*.py` betikleri uygulamayı gerçek masaüstünde dener (Python, Pillow).
+Kurucu ve zip `dist` klasörüne çıkar. Güncelleme bildirimi yalnızca imza anahtarı olan bilgisayarda üretilir; kendi derlemeni dağıtacaksan `betikler/imzala.ps1 -Uret` ile kendi anahtarını oluştur ve `src/services/update.rs` içindeki adresi değiştir. `betikler/dene*.py` betikleri uygulamayı gerçek masaüstünde dener (Python, Pillow).
 
 ## Lisans
 
@@ -147,6 +156,8 @@ Ada fikri [PixelPerch](https://github.com/Rover1218/PixelPerch)'ten esinlenmişt
 
 **Tünek** ("perch" in Turkish) gathers small everyday tools in two places: an *island* at the top centre of the screen that opens on hover (music, search, clipboard history, file shelf, notes, calendar with reminders, quick controls), and a *dock* that can replace the Windows taskbar (pinned and open apps, live previews, search on the Windows key, notifications, Wi-Fi, per-app volume). It is a single native Rust executable with no web view, account or telemetry, and uses about 14 MB of private memory with the dock on.
 
-**Install:** download `TunekKurulum.exe` from [Releases](https://github.com/turanakcann/tunek/releases/latest). It is unsigned, so SmartScreen may warn you. Setup lets you pick the theme, colour and dock options (by default the dock is on and the Windows taskbar is hidden; it returns when Tünek quits), then a short guided tour shows you around. The interface follows your Windows language (Turkish or English). Tested on Windows 10 22H2 only; Windows 11 is supported in code but untested.
+**Install:** download `TunekKurulum.exe` from [Releases](https://github.com/turanakcann/tunek/releases/latest). It is unsigned, so SmartScreen may warn you. Setup lets you pick the theme, colour and dock options (by default the dock is on and the Windows taskbar is hidden; it returns when Tünek quits), then a short guided tour shows you around (you can skip it in one click). The interface follows your Windows language (Turkish or English). Tested on Windows 10 22H2 only; Windows 11 is supported in code but untested.
+
+**Updates:** from 1.8.0 on, Tünek asks GitHub once a day whether a newer version exists, tells you, and installs it in one click from Settings > Updates. Updates are signed and verified before they run. You can switch to automatic installs or turn the check off.
 
 **License:** source-available, free to use, modify and share, **not for sale** (MIT + Commons Clause).

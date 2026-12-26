@@ -54,6 +54,8 @@ def start(config=""):
     home = Path(tempfile.mkdtemp(prefix="deneme-", dir=out)); (home / "data").mkdir()
     atexit.register(clean, home)
     exe = shutil.copy(root / "target/release/tunek.exe", home)
+    # Denemeler GitHub'a bağlanmasın; denetim boşta ölçümüne de karışır.
+    if config and "guncelleme" not in config: config = 'guncelleme = "kapali"\n' + config
     if config: (home / "data/config.toml").write_text(config, encoding="utf8")
     return subprocess.Popen([exe]), exe, home / "data/config.toml"
 

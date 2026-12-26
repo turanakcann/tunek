@@ -63,6 +63,22 @@ fn home() -> io::Result<PathBuf> {
     Ok(folder("LOCALAPPDATA")?.join("Programs").join("Tunek"))
 }
 
+/// Çalışan kopya kurulu olan mı? Taşınabilir kopya kendini güncellemez.
+pub fn installed() -> bool {
+    let same = || Some(fs::canonicalize(env::current_exe().ok()?).ok()? == fs::canonicalize(home().ok()?.join(EXE)).ok()?);
+    same().unwrap_or(false)
+}
+
+/// Yarıda kalan güncelleme kullanıcıyı Tünek'siz bırakmasın.
+fn revive() {
+    if let Ok(dir) = home()
+        && Config::load(&dir.join("data")).is_some()
+        && unsafe { FindWindowW(w!("TunekAda"), None) }.is_err()
+    {
+        let _ = Command::new(dir.join(EXE)).current_dir(&dir).spawn();
+    }
+}
+
 fn shortcut() -> io::Result<PathBuf> {
     Ok(folder("APPDATA")?.join("Microsoft\\Windows\\Start Menu\\Programs").join(format!("{APP_NAME}.lnk")))
 }
@@ -79,6 +95,9 @@ pub fn run(task: Task) {
     if let Err(e) = done {
         let quiet = matches!(task, Task::Install { ask: false } | Task::Remove { ask: false });
         if quiet {
+            if matches!(task, Task::Install { .. }) {
+                revive();
+            }
             eprintln!("{e}");
             std::process::exit(1);
         }

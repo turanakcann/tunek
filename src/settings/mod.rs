@@ -7,6 +7,7 @@ use crate::config::*;
 use crate::i18n::t;
 use crate::island::layout::Rect;
 use crate::panels::PanelId;
+use crate::services::update::{self, State, Why};
 use crate::ui::field::Field;
 use crate::ui::painter::{Align, Painter};
 use crate::ui::widgets;
@@ -15,6 +16,7 @@ use windows::core::Result;
 /// Dock sayfasının sırası.
 pub const DOCK: usize = 4;
 const BUTTONS: usize = 5;
+pub const UPDATE: usize = 6;
 pub const SIZE: (f32, f32) = (680.0, 470.0);
 const NAV_W: f32 = 176.0;
 const LEFT: f32 = NAV_W + 28.0;
@@ -47,6 +49,9 @@ pub struct Look<'a> {
     pub taken: [bool; 2],
     /// Windows açılınca başlıyor.
     pub startup: bool,
+    pub update: Option<&'a State>,
+    /// Kurulu değil; kendini güncelleyemez.
+    pub portable: bool,
 }
 
 pub fn draw(p: &Painter, c: &Config, look: &Look) -> Result<()> {
@@ -58,6 +63,7 @@ pub fn draw(p: &Painter, c: &Config, look: &Look) -> Result<()> {
         ('\u{E765}', t("Arama ve pano", "Search, clipboard")),
         ('\u{E90E}', "Dock"),
         ('\u{E9E9}', t("Dock düğmeleri", "Dock buttons")),
+        ('\u{E895}', t("Güncelleme", "Updates")),
     ];
     for (i, (glyph, name)) in pages.into_iter().enumerate() {
         let r = Rect::new(14.0, 20.0 + i as f32 * 44.0, NAV_W - 14.0, 38.0);
@@ -69,6 +75,10 @@ pub fn draw(p: &Painter, c: &Config, look: &Look) -> Result<()> {
         let ink = if on { p.pal.text } else { p.pal.muted };
         p.icon(glyph, Rect::new(r.x + 12.0, r.y, 22.0, r.h), 15.0, ink)?;
         p.text(name, Rect::new(r.x + 44.0, r.y, r.w - 48.0, r.h - 1.0), 14.0, on, Align::Left, ink)?;
+        // Bekleyen sürüm öteki sayfalardan da görünsün.
+        if i == UPDATE && !on && look.update.is_some_and(|u| u.offer().is_some()) {
+            p.fill(Rect::new(r.x + r.w - 16.0, r.y + 16.0, 6.0, 6.0), 3.0, p.pal.accent)?;
+        }
         p.hit(r, Action::Page(i));
     }
     match page {
@@ -77,6 +87,7 @@ pub fn draw(p: &Painter, c: &Config, look: &Look) -> Result<()> {
         2 => tabs(p, c),
         DOCK => dock(p, c),
         BUTTONS => buttons(p, c),
+        UPDATE => updates(p, c, look),
         _ => keys(p, c, look),
     }
 }
@@ -207,6 +218,70 @@ fn dock(p: &Painter, c: &Config) -> Result<()> {
     hint(286.0, t("Tünek kapanınca veya çökünce görev çubuğu kendiliğinden geri gelir.", "The taskbar returns by itself when Tünek quits or crashes."))?;
     row(322.0, t("Windows tuşu dock'ta arama açsın", "Windows key opens search on the dock"), c.dock_win, with(c, |c| c.dock_win = !c.dock_win))?;
     hint(370.0, t("Başlat menüsü: dock'taki Başlat'a sağ tıkla veya Ctrl+Esc.", "Start menu: right-click Start on the dock, or press Ctrl+Esc."))
+}
+
+fn updates(p: &Painter, c: &Config, look: &Look) -> Result<()> {
+    let state = look.update.unwrap_or(&State::Idle);
+    title(p, 22.0, &format!("Tünek {}", update::CURRENT))?;
+    let v = state.offer().map_or("", |o| &o.version);
+    let ready = |v: &str| if crate::i18n::english() { format!("Tünek {v} is available") } else { format!("Tünek {v} hazır") };
+    let (line, button) = match state {
+        State::Idle => (t("Yeni sürüm var mı diye bakılmadı.", "Not checked yet.").to_string(), Some(t("Şimdi denetle", "Check now"))),
+        State::Checking => (t("Bakılıyor…", "Checking…").into(), None),
+        State::Latest => (t("En yeni sürümü kullanıyorsun.", "You have the latest version.").into(), Some(t("Yeniden denetle", "Check again"))),
+        State::Found(_) if look.portable => (ready(v), Some(t("İndirme sayfasını aç", "Open download page"))),
+        State::Found(_) => (ready(v), Some(t("Şimdi güncelle", "Update now"))),
+        State::Loading(_, n) => (if crate::i18n::english() { format!("Downloading {v}: {n}%") } else { format!("{v} iniyor: %{n}") }, None),
+        State::Ready(..) => (ready(v), Some(t("Şimdi kur", "Install now"))),
+        State::Installing(_) => (t("Kuruluyor, Tünek birazdan yeniden açılacak…", "Installing. Tünek will reopen in a moment…").into(), None),
+        State::Failed(w, _) => (match w {
+            Why::Offline => t("Bağlanılamadı, bir şey değişmedi.", "Could not connect."),
+            Why::Untrusted => t("Dosya doğrulanamadı, kurulmadı.", "Could not verify it; not installed."),
+            Why::Broken => t("Kurulamadı, eski sürüm çalışıyor.", "Install failed; nothing changed."),
+        }.into(), Some(t("Yeniden dene", "Try again"))),
+    };
+    let r = Rect::new(LEFT, 50.0, WIDTH, 52.0);
+    p.fill(r, 12.0, p.pal.card)?;
+    p.text(&line, Rect::new(r.x + 14.0, r.y, r.w - if button.is_some() { 200.0 } else { 28.0 }, r.h - 1.0), 14.0, false, Align::Left, p.pal.text)?;
+    if let Some(name) = button {
+        let b = Rect::new(r.x + r.w - 180.0, r.y + 10.0, 168.0, 32.0);
+        if state.offer().is_some() {
+            crate::welcome::primary(p, b, name, Action::Update)?;
+        } else {
+            widgets::button(p, b, name, Action::Update)?;
+            p.outline(b, 16.0, 1.0, p.pal.faint)?;
+        }
+    }
+    if let State::Loading(_, n) = state {
+        p.fill(Rect::new(r.x + 14.0, r.y + r.h - 9.0, (r.w - 28.0) * f32::from(*n) / 100.0, 3.0), 1.5, p.pal.accent)?;
+    }
+    let mut y = 116.0;
+    if let Some(o) = state.offer() {
+        title(p, y, t("Yenilikler", "What's new"))?;
+        for (i, s) in o.news().take(4).enumerate() {
+            p.text(&format!("•  {s}"), Rect::new(LEFT, y + 26.0 + i as f32 * 22.0, WIDTH, 22.0), 13.0, false, Align::Left, p.pal.muted)?;
+        }
+        y = 248.0;
+    }
+    title(p, y, t("Yeni sürüm çıkınca", "When a new version is out"))?;
+    let item = |v: Update, s| (s, c.update == v, with(c, |c| c.update = v));
+    widgets::segments(p, Rect::new(LEFT, y + 28.0, WIDTH, 38.0), &[
+        item(Update::Tell, t("Haber ver", "Tell me")),
+        item(Update::Auto, t("Kendiliğinden kur", "Install it")),
+        item(Update::Off, t("Bakma", "Don't check")),
+    ])?;
+    let lines = match c.update {
+        Update::Tell => [t("Bildirim gösterilir, kurmak için sen düğmeye basarsın.", "You get a notification and choose when to install."), ""],
+        Update::Auto if look.portable => [t("Bu kopya kurulu değil, kendini güncelleyemez; yalnızca haber verir.", "This copy is not installed, so it can only tell you."), ""],
+        Update::Auto => [t("İner ve bilgisayar 5 dakika kullanılmayınca kurulur.", "Downloads, then installs once the PC is idle for 5 minutes."), t("Bu sırada dock birkaç saniye kapanıp açılır.", "The dock closes and reopens for a few seconds.")],
+        Update::Off => [t("Yalnızca yukarıdaki düğmeye basınca bakılır.", "Checks only when you press the button above."), ""],
+    };
+    let privacy = t("Açılışta ve günde bir kez GitHub'a bakılır. Hakkında hiçbir bilgi gönderilmez.", "Asks GitHub at start and once a day. Nothing about you is sent.");
+    let privacy = if c.update == Update::Off { "" } else { privacy };
+    for (i, s) in lines.into_iter().chain([privacy]).filter(|s| !s.is_empty()).enumerate() {
+        p.text(s, Rect::new(LEFT, y + 74.0 + i as f32 * 20.0, WIDTH, 20.0), 12.0, false, Align::Left, p.pal.muted)?;
+    }
+    Ok(())
 }
 
 fn item_name(i: Item) -> &'static str {

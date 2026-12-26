@@ -73,8 +73,8 @@ impl Step {
         let (title, body) = match self {
             Self::Hello => (
                 t("Tünek'e hoş geldin", "Welcome to Tünek"),
-                t("Küçük işlerin iki yerde toplanır: ekranın üstündeki ada ve altındaki dock. Kısa bir turla yerlerini gösterelim; istediğin an geçebilirsin.",
-                  "Small everyday tools live in two places: the island at the top of the screen and the dock at the bottom. Here is a short tour; skip it whenever you like."),
+                t("Küçük işlerin iki yerde toplanır: ekranın üstündeki ada ve altındaki dock. Bir dakikalık turla yerlerini gösterelim mi? Sonradan Ayarlar > Genel'den de açabilirsin.",
+                  "Small everyday tools live in two places: the island at the top of the screen and the dock at the bottom. Want a one-minute tour? You can also start it later from Settings > General."),
             ),
             Self::Island => (
                 t("Bu, ada", "This is the island"),
@@ -223,13 +223,16 @@ pub fn paint(p: &Painter, c: &Config, at: usize) -> Result<()> {
     }
     let right = SIZE.0 - 20.0;
     let next = Rect::new(right - 92.0, y, 92.0, 32.0);
-    crate::welcome::primary(p, next, if last { t("Bitir", "Finish") } else { t("İleri", "Next") }, Action::Tour(at + 1))?;
+    crate::welcome::primary(p, next, if last { t("Bitir", "Finish") } else if at == 0 { t("Tura başla", "Start") } else { t("İleri", "Next") }, Action::Tour(at + 1))?;
     if at > 0 {
         widgets::button(p, Rect::new(right - 180.0, y, 80.0, 32.0), t("Geri", "Back"), Action::Tour(at - 1))?;
     }
-    if !last {
-        let r = Rect::new(right - if at > 0 { 252.0 } else { 164.0 }, y, 64.0, 32.0);
-        p.text(t("Geç", "Skip"), Rect::new(r.x, r.y, r.w, r.h - 1.0), 13.0, false, Align::Center, ink.muted)?;
+    if at == 0 {
+        // İlk kart bir sorudur: iki yanıt da düğme.
+        widgets::button(p, Rect::new(right - 196.0, y, 96.0, 32.0), t("Turu atla", "Skip tour"), Action::Tour(usize::MAX))?;
+    } else if !last {
+        let r = Rect::new(right - 256.0, y, 68.0, 32.0);
+        p.text(t("Turu atla", "Skip"), Rect::new(r.x, r.y, r.w, r.h - 1.0), 13.0, false, Align::Center, ink.muted)?;
         p.hit(r, Action::Tour(usize::MAX));
     }
     Ok(())

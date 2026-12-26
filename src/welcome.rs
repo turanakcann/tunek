@@ -18,7 +18,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RETURN};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
-pub const SIZE: (f32, f32) = (480.0, 560.0);
+pub const SIZE: (f32, f32) = (480.0, 620.0);
 const CLASS: PCWSTR = w!("TunekKurulum");
 const LEFT: f32 = 28.0;
 const WIDTH: f32 = SIZE.0 - 2.0 * LEFT;
@@ -79,8 +79,12 @@ pub fn draw(p: &Painter, c: &Config, kind: Kind) -> Result<()> {
     };
     p.text(hint, Rect::new(LEFT, 472.0, WIDTH, 20.0), 12.0, false, Align::Left, ink.muted)?;
 
-    widgets::button(p, Rect::new(SIZE.0 - LEFT - 240.0, 506.0, 112.0, 34.0), t("Vazgeç", "Cancel"), Action::Finish(false))?;
-    primary(p, Rect::new(SIZE.0 - LEFT - 120.0, 506.0, 120.0, 34.0), go, Action::Finish(true))
+    let on = c.update != Update::Off;
+    let name = t("Yeni sürüm çıkınca haber ver", "Tell me when a new version is out");
+    widgets::switch_row(p, Rect::new(LEFT, 504.0, WIDTH, 42.0), name, on, with(c, |c| c.update = if on { Update::Off } else { Update::Tell }))?;
+
+    widgets::button(p, Rect::new(SIZE.0 - LEFT - 240.0, 566.0, 112.0, 34.0), t("Vazgeç", "Cancel"), Action::Finish(false))?;
+    primary(p, Rect::new(SIZE.0 - LEFT - 120.0, 566.0, 120.0, 34.0), go, Action::Finish(true))
 }
 
 /// Vurgu renkli ana düğme.

@@ -1,4 +1,4 @@
-//! Özel sekmelerin okuduğu adresler. Yalnızca sekme açıkken istek atılır.
+//! Özel sekmelerin okuduğu adresler (yalnızca sekme açıkken) ve güncelleme.
 
 use super::Bell;
 use std::collections::HashMap;
@@ -79,7 +79,7 @@ impl Drop for Handle {
 }
 
 pub fn get(address: &str) -> Answer {
-    match unsafe { fetch(address) } {
+    match bytes(address, LARGEST, |_| {}) {
         Some((200..=299, body)) => match serde_json::from_slice(&body) {
             Ok(v) => Answer::Json(Arc::new(v)),
             Err(_) => Answer::Unreadable,
@@ -89,7 +89,12 @@ pub fn get(address: &str) -> Answer {
     }
 }
 
-unsafe fn fetch(address: &str) -> Option<(u32, Vec<u8>)> {
+/// Durum kodu ve gövde. `largest`'tan uzun gövde boş döner; `step` inen baytı söyler.
+pub fn bytes(address: &str, largest: usize, step: impl FnMut(usize)) -> Option<(u32, Vec<u8>)> {
+    unsafe { fetch(address, largest, step) }
+}
+
+unsafe fn fetch(address: &str, largest: usize, mut step: impl FnMut(usize)) -> Option<(u32, Vec<u8>)> {
     unsafe {
         let wide: Vec<u16> = address.encode_utf16().collect();
         let mut parts = URL_COMPONENTS {
@@ -127,9 +132,10 @@ unsafe fn fetch(address: &str) -> Option<(u32, Vec<u8>)> {
                 return Some((code, body));
             }
             body.extend_from_slice(&part[..got as usize]);
-            if body.len() > LARGEST {
+            if body.len() > largest {
                 return Some((code, Vec::new()));
             }
+            step(body.len());
         }
     }
 }

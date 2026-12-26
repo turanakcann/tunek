@@ -123,6 +123,7 @@ mod tests {
     use crate::services::{details::APPS, mixer::{self, Port, Voice}, power};
     use crate::panels::{alerts::AlertPanel, links::LinkPanel};
     use crate::services::{alerts::{self, Access, Alert}, details::{Detail, Details, Job}, links::{self, Gadget, Wifi}};
+    use crate::services::update::{Offer, State as New, Why};
     use crate::services::{clips::{Body, Clip, History}, find::{Found, Hit, Kind}, icons::Icons, reminders::{Reminder, Reminders}};
     use crate::settings::Look;
     use crate::services::{View, audio::Level, devices::State, media::{Cover, Track}};
@@ -363,6 +364,18 @@ mod tests {
                     }
                     for at in 0..8 {
                         picture(&d, &name(&format!("tur{at}")), tour::SIZE, scale, pal, |p| tour::paint(p, &Config { theme, accent, ..Config::fresh() }, at));
+                    }
+                    let o = || Offer::sample();
+                    let states = [
+                        New::Idle, New::Checking, New::Latest, New::Found(o()), New::Loading(o(), 45), New::Installing(o()),
+                        New::Failed(Why::Offline, None), New::Failed(Why::Untrusted, Some(o())), New::Failed(Why::Broken, Some(o())),
+                    ];
+                    for (i, s) in states.iter().enumerate() {
+                        let c = Config { theme, accent, update: Update::ALL[i % 3], ..Config::fresh() };
+                        picture(&d, &name(&format!("guncelleme{i}")), settings::SIZE, scale, pal, |p| {
+                            p.clear(pal.glass);
+                            settings::draw(p, &c, &Look { page: settings::UPDATE, update: Some(s), portable: i == 7, ..Look::default() })
+                        });
                     }
                     for page in 0..6 {
                         picture(&d, &name(&format!("ayar{page}")), settings::SIZE, scale, pal, |p| settings::draw(p, &c, &Look { page, taken: [true, false], ..Look::default() }));

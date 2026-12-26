@@ -17,6 +17,7 @@ pub mod power;
 pub mod reminders;
 pub mod shelf;
 pub mod tray_icons;
+pub mod update;
 pub mod web;
 pub mod when;
 

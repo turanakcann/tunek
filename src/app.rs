@@ -5,6 +5,7 @@ mod icons;
 mod input;
 mod launch;
 mod guide;
+mod upgrade;
 
 use crate::island::cover;
 use crate::action::{Action, Slider};
@@ -25,6 +26,7 @@ use crate::services::custom;
 use crate::services::icons::Icons;
 use crate::services::reminders::Reminders;
 use crate::services::shelf::Shelf;
+use crate::services::update::Updater;
 use crate::services::{Bell, View, caps};
 use crate::settings::{self, window::SettingsWindow};
 use crate::tour::Tour;
@@ -69,6 +71,8 @@ const TIMER_SCREEN: usize = 6;
 const TIMER_PANEL: usize = 7;
 const TIMER_POPUP: usize = 8;
 const TIMER_ICON: usize = 9;
+const TIMER_UPDATE: usize = 10;
+const TIMER_IDLE: usize = 11;
 
 const WM_CONFIG: u32 = WM_APP + 2;
 const WM_SETTINGS: u32 = WM_APP + 3;
@@ -80,6 +84,7 @@ const WM_CLIPS: u32 = WM_APP + 7;
 const WM_PANEL: u32 = WM_APP + 8;
 const WM_FAILED: u32 = WM_APP + 9;
 const WM_CAPS: u32 = WM_APP + 10;
+const WM_UPDATE: u32 = WM_APP + 11;
 
 /// Bildirimin ekranda kalma süresi.
 const POPUP_MS: u32 = 1600;
@@ -124,6 +129,9 @@ struct App {
     reminders: Reminders,
     /// Çalan hatırlatıcı; kullanıcı adayı açana kadar kapalı adada durur.
     alarm: Option<Popup>,
+    updater: Updater,
+    /// Son Windows bildirimi güncellemeyle ilgiliydi.
+    told_update: bool,
     /// Tanıtım turu; yalnızca sürerken.
     tour: Option<Tour>,
     /// Klavye adada mı; ondan önce hangi pencere öndeydi.
@@ -236,6 +244,7 @@ pub fn run(mut tour: bool) -> Result<()> {
         let clips = Clips::start(&dir, hwnd, Bell::new(hwnd, WM_CLIPS));
         let shelf = Shelf::load(&dir);
         let reminders = Reminders::load(&dir);
+        let updater = Updater::new(&dir, Bell::new(hwnd, WM_UPDATE));
         let (monitor, scale) = screen(config.screen);
         let tab = config.tabs[0];
         let mut app = App {
@@ -261,6 +270,8 @@ pub fn run(mut tour: bool) -> Result<()> {
             shelf,
             reminders,
             alarm: None,
+            updater,
+            told_update: false,
             tour: None,
             icons: Icons::start(Bell::new(hwnd, WM_PANEL), 32),
             typing: false,
@@ -296,6 +307,7 @@ pub fn run(mut tour: bool) -> Result<()> {
         if tour {
             app.tour_to(0);
         }
+        app.begin_updates();
         APP.set(Some(app));
         report(AddClipboardFormatListener(hwnd));
         report(drag::accept(hwnd, input::on_drag));
@@ -407,6 +419,7 @@ impl App {
     fn ring(&mut self, now: NaiveDateTime) {
         let due = self.reminders.due(now);
         let Some(last) = due.last() else { return };
+        self.told_update = false;
         for r in &due {
             tray::say(self.hwnd, &r.text, &when_text(r.at, now));
         }
@@ -563,7 +576,7 @@ impl App {
 
     fn draw_settings(&mut self) {
         if let Some(w) = &mut self.settings {
-            report(w.draw(&self.config, self.pal, self.taken));
+            report(w.draw(&self.config, self.pal, self.taken, &self.updater.state));
         }
     }
 
@@ -637,6 +650,7 @@ impl App {
             Action::Tab(_) => {}
             Action::Settings => self.open_settings(),
             Action::Tour(n) => self.tour_to(n),
+            Action::Update => self.update_pressed(),
             Action::Finish(_) => {}
             Action::Slide(_) | Action::Text(_) => {}
             Action::Panel(a) => {
@@ -955,6 +969,8 @@ impl App {
                 self.apply();
             }
             TIMER_ICON => self.add_icon(),
+            TIMER_UPDATE => self.check_updates(),
+            TIMER_IDLE => self.install_if_idle(),
             TIMER_COVER => self.look(),
             TIMER_SETTLE => {
                 self.stop(TIMER_SETTLE);
@@ -1194,6 +1210,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         WM_DEVICES | WM_PANEL => {
             with(App::redraw);
         }
+        WM_UPDATE => {
+            with(App::update_moved);
+        }
         WM_CAPS => {
             with(App::caps_changed);
         }
@@ -1230,13 +1249,21 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         }
         WM_TRAY if lp.0 as u32 == tray::BALLOON_CLICK => {
             with(|a| {
+                // Hatırlatıcı bildirimi takvimi, sürüm bildirimi kendi sayfasını açar.
+                if a.told_update {
+                    return a.open_updates();
+                }
                 a.alarm = None;
                 a.summon(PanelId::Calendar);
             });
         }
         WM_TRAY if matches!(lp.0 as u32, WM_RBUTTONUP | WM_LBUTTONUP) => {
             let paused = with(|a| a.island.paused()).unwrap_or(false);
-            match tray::menu(hwnd, paused) {
+            let update = with(|a| a.updater.state.offer().map(|o| o.version.clone())).flatten();
+            match tray::menu(hwnd, paused, update.as_deref()) {
+                Some(Choice::Update) => {
+                    with(App::open_updates);
+                }
                 Some(Choice::Pause) => {
                     with(|a| {
                         a.island.set_paused(!paused);

@@ -4,6 +4,7 @@ use crate::config::Config;
 use crate::i18n::t;
 use crate::island::layout::px;
 use crate::render::core::{Core, Layer};
+use crate::services::update::State;
 use crate::ui::field::Field;
 use crate::ui::painter::{Hits, Painter};
 use crate::ui::theme::Palette;
@@ -72,8 +73,8 @@ impl SettingsWindow {
         }
     }
 
-    pub fn draw(&mut self, config: &Config, pal: Palette, taken: [bool; 2]) -> Result<()> {
-        let look = super::Look { page: self.page, edit: self.edit.as_ref(), capture: self.capture, taken, startup: crate::setup::startup() };
+    pub fn draw(&mut self, config: &Config, pal: Palette, taken: [bool; 2], update: &State) -> Result<()> {
+        let look = super::Look { page: self.page, edit: self.edit.as_ref(), capture: self.capture, taken, startup: crate::setup::startup(), update: Some(update), portable: !crate::setup::installed() };
         self.hits = Self::paint(self.hwnd, &self.core, &mut self.layer, t("Tünek Ayarları", "Tünek Settings"), pal, |p| super::draw(p, config, &look))?;
         Ok(())
     }

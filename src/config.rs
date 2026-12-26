@@ -33,6 +33,11 @@ choice!(Lang { System = "sistem", Turkish = "tr", English = "en" });
 choice!(OpenOn { Hover = "uzerine", Click = "tikla" });
 choice!(Screen { Main = "ana", Pointer = "fare" });
 
+choice!(
+    /// Yeni sürüm çıkınca ne olsun?
+    Update { Tell = "haber", Auto = "kendiliginden", Off = "kapali" }
+);
+
 choice!(DockSize { Small = "kucuk", Medium = "orta", Large = "buyuk" });
 choice!(DockSide { Center = "orta", Left = "sol" });
 choice!(
@@ -76,6 +81,7 @@ pub struct Config {
     pub search_key: Option<Hotkey>,
     pub clip_key: Option<Hotkey>,
     pub clip_history: bool,
+    pub update: Update,
     pub dock: bool,
     /// Kullanılmayınca kenara gizlenir.
     pub dock_auto: bool,
@@ -109,6 +115,7 @@ impl Default for Config {
             search_key: Hotkey::parse("Alt+Space"),
             clip_key: None,
             clip_history: true,
+            update: Update::Tell,
             dock: false,
             dock_auto: true,
             dock_alone: false,
@@ -158,6 +165,7 @@ impl Config {
             search_key: word("arama_kisayolu").map_or(d.search_key, Hotkey::parse),
             clip_key: word("pano_kisayolu").map_or(d.clip_key, Hotkey::parse),
             clip_history: flag("pano_gecmisi", d.clip_history),
+            update: word("guncelleme").and_then(Update::from_key).unwrap_or(d.update),
             dock: flag("dock", d.dock),
             dock_auto: flag("dock_gizlenir", d.dock_auto),
             dock_alone: flag("gorev_cubugunu_gizle", d.dock_alone),
@@ -188,6 +196,7 @@ impl Config {
         put("arama_kisayolu", name(self.search_key));
         put("pano_kisayolu", name(self.clip_key));
         put("pano_gecmisi", self.clip_history.into());
+        put("guncelleme", self.update.key().into());
         put("dock", self.dock.into());
         put("dock_gizlenir", self.dock_auto.into());
         put("gorev_cubugunu_gizle", self.dock_alone.into());
@@ -277,7 +286,7 @@ mod tests {
         let c = Config {
             theme: Theme::Light, accent: Accent::Purple, glass: Glass::Plain, opacity: 80, liquid_clear: 12, lang: Lang::English,
             open_on: OpenOn::Click, screen: Screen::Pointer, closed_music: false, popups: false, search_key: None,
-            clip_key: Hotkey::parse("Ctrl+Alt+V"), clip_history: false,
+            clip_key: Hotkey::parse("Ctrl+Alt+V"), clip_history: false, update: Update::Auto,
             dock: true, dock_auto: false, dock_alone: true, dock_win: false,
             dock_size: DockSize::Large, dock_side: DockSide::Left, dock_art: false, dock_off: vec![Item::Clock, Item::Net],
             tabs: vec![PanelId::Notes, PanelId::Today],

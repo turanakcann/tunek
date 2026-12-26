@@ -1,0 +1,3 @@
+# Güncelleme penceresinde görünen kısa not; her sürümde değiştir. Maddeler | ile ayrılır.
+tr=Yeni sürümler artık Tünek'in içinden kurulur|İlk kurulumda tur daha belirgin, tek tıkla atlanır
+en=New versions now install from inside Tünek|A clearer first-run tour you can skip in one click

@@ -42,6 +42,8 @@ pub enum Action {
     TabsFolder,
     /// Windows açılınca başlama.
     Startup(bool),
+    /// Güncelleme düğmesi: duruma göre denetler, indirip kurar veya sayfayı açar.
+    Update,
     /// Tanıtım turunun adımı; sonuncudan sonrası turu bitirir.
     Tour(usize),
     /// Kurulum seçenekleri: devam et (`true`) veya vazgeç.

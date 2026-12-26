@@ -27,14 +27,14 @@ before = run(); old = W.POINT(); u.GetCursorPos(C.byref(old)); u.SetCursorPos(mi
 p, exe, conf = start()
 try:
     time.sleep(1.2); check("seçenekler açıldı, ada henüz yok", bool(win("TunekKurulum")) and not island()); snap(box(rect("TunekKurulum")), "70-secenek")
-    click("TunekKurulum", 296, 523); check("vazgeçince çıktı, ayar yazmadı", p.wait(3) == 0 and not conf.exists())
+    click("TunekKurulum", 296, 583); check("vazgeçince çıktı, ayar yazmadı", p.wait(3) == 0 and not conf.exists())
 
     today = D.date.today().isoformat()
     (conf.parent / "hatirlatici.json").write_text(json.dumps([{"id": i, "at": f"{today} {h}", "text": s, "rung": h < "12"} for i, (h, s) in enumerate(
         [("00:01", "Geçen iş"), ("23:55", "Toplantı"), ("23:56", "Dişçi randevusu"), ("23:57", "Kargoyu al")], 1)]), encoding="utf8")
     p = subprocess.Popen([exe]); time.sleep(1.2)
     click("TunekKurulum", 240, 135, 0.3); click("TunekKurulum", 420, 347, 0.3); snap(box(rect("TunekKurulum")), "70-acik")
-    click("TunekKurulum", 392, 523, 2); s = settings()
+    click("TunekKurulum", 392, 583, 2); s = settings()
     check("seçimler yazıldı", (s["tema"], s["renk"], s["dock"], s["gorev_cubugunu_gizle"], s["windows_tusu_arama"], s["dock_gizlenir"], s["dock_yeri"]) == ("acik", "kehribar", True, False, True, False, "orta"))
     check("tur başladı", bool(win("TunekTur"))); snap(box(rect("TunekTur")), "71-merhaba"); check("görev çubuğuna dokunulmadı", bar() == had)
     next_(); island_step("bugun", False)
@@ -56,7 +56,7 @@ try:
     click("TunekAyarlar", 560, 31); check("ayarlardan tur açıldı", bool(win("TunekTur")))
     click("TunekTur", 288, 164); check("Geç turu kapattı", not win("TunekTur")); stop(p)
 
-    conf.unlink(); p = subprocess.Popen([exe]); time.sleep(1.2); click("TunekKurulum", 392, 523, 2.5); s = settings()
+    conf.unlink(); p = subprocess.Popen([exe]); time.sleep(1.2); click("TunekKurulum", 392, 583, 2.5); s = settings()
     check("varsayılan: dock görünür, çubuk gizli, koyu ve kehribar", (s["tema"], s["renk"], s["dock"], s["gorev_cubugunu_gizle"], s["windows_tusu_arama"], s["dock_tunek_simgeleri"]) == ("koyu", "kehribar", True, True, True, True))
     check("Windows çubuğu gizlendi", not bar() and bool(win("TunekDock")))
     for _ in range(6): next_(0.5)

@@ -16,4 +16,13 @@ Copy-Item target\paket\release\tunek.exe, README.md, docs\gizlilik.md, LICENSE $
 Copy-Item ornekler $t -Recurse
 Compress-Archive "$t\*" "dist\Tunek-$v-tasinabilir.zip" -Force
 Remove-Item $t -Recurse -Force
+# Kurulu kopyalar bu bildirimi okur; anahtar yalnızca yayınlayanda durur.
+Remove-Item dist\guncelleme.txt -ErrorAction SilentlyContinue
+if (Test-Path "$env:USERPROFILE\.tunek\guncelleme-anahtari.txt") {
+  & "$PSScriptRoot\imzala.ps1" -Surum $v -Dosya dist\TunekKurulum.exe -Cikis dist\guncelleme.txt
+  Remove-Item Env:CARGO_ENCODED_RUSTFLAGS
+  cargo test paketteki_bildirim -- --ignored; if ($LASTEXITCODE) { exit 1 }
+} else { Write-Warning "Imza anahtari yok; guncelleme.txt uretilmedi." }
+$sums = "TunekKurulum.exe", "Tunek-$v-tasinabilir.zip" | ForEach-Object { (Get-FileHash "dist\$_" -Algorithm SHA256).Hash.ToLower() + "  $_" }
+[IO.File]::WriteAllText("$root\dist\SHA256SUMS.txt", ($sums -join "`n") + "`n")
 Get-ChildItem dist | Select-Object Name, Length

@@ -6,7 +6,7 @@ use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
-use windows::core::{PCWSTR, w};
+use windows::core::{HSTRING, PCWSTR, w};
 
 pub const WM_TRAY: u32 = WM_APP + 1;
 pub const ID: u32 = 1;
@@ -16,6 +16,8 @@ pub const BALLOON_CLICK: u32 = WM_USER + 5;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Choice {
     Settings,
+    /// Bekleyen sürüm.
+    Update,
     Tour,
     Pause,
     Quit,
@@ -72,10 +74,15 @@ pub fn remove(hwnd: HWND) {
 }
 
 /// Menü açıkken mesajlar işlenir; çağıran bu sırada `App`'i ödünç tutmamalı.
-pub fn menu(hwnd: HWND, paused: bool) -> Option<Choice> {
+pub fn menu(hwnd: HWND, paused: bool, update: Option<&str>) -> Option<Choice> {
     unsafe {
         let menu = CreatePopupMenu().ok()?;
         let pause = if paused { t(w!("Devam et"), w!("Resume")) } else { t(w!("Duraklat"), w!("Pause")) };
+        if let Some(v) = update {
+            let name = format!("{} {v}", t("Güncelle:", "Update to"));
+            let _ = AppendMenuW(menu, MF_STRING, 5, &HSTRING::from(name));
+            let _ = AppendMenuW(menu, MF_SEPARATOR, 0, None);
+        }
         let _ = AppendMenuW(menu, MF_STRING, 3, t(w!("Ayarlar"), w!("Settings")));
         let _ = AppendMenuW(menu, MF_STRING, 4, t(w!("Tanıtım turu"), w!("Guided tour")));
         let _ = AppendMenuW(menu, MF_STRING, 1, pause);
@@ -92,6 +99,7 @@ pub fn menu(hwnd: HWND, paused: bool) -> Option<Choice> {
             2 => Some(Choice::Quit),
             3 => Some(Choice::Settings),
             4 => Some(Choice::Tour),
+            5 => Some(Choice::Update),
             _ => None,
         }
     }

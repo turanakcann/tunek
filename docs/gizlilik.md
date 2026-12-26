@@ -1,6 +1,8 @@
 # Gizlilik
 
-Tünek'in sunucusu, hesabı, istatistiği veya güncelleme denetimi yoktur. İnternete kendiliğinden bağlanmaz.
+Tünek'in sunucusu, hesabı veya istatistiği yoktur. Kendiliğinden yaptığı tek bağlantı güncelleme denetimidir ve kapatılabilir.
+
+- **Güncelleme denetimi:** açılıştan 45 saniye sonra ve günde bir kez GitHub'daki sürüm dosyası okunur (bağlantı yoksa bir saat sonra yeniden denenir). İstekte sürümün, bilgisayarın veya kullanımın hakkında bilgi yoktur; her web isteğinde olduğu gibi GitHub IP adresini görür. "Kendiliğinden kur" seçilmedikçe dosya yalnızca düğmeye basınca iner. Kurulum sırasında veya Ayarlar > Güncelleme'den kapatılır; kapalıyken hiç bağlanmaz.
 
 - **Pano geçmişi:** son 100 kopya `data` klasöründe, Windows kullanıcına bağlı şifrelemeyle (DPAPI) durur. Parola yöneticilerinin "geçmişe alma" işareti koyduğu kopyalar hiç kaydedilmez. Ayarlar > Arama ve pano'dan kapatılır ve silinir.
 - **Notlar, hatırlatıcılar, dosya rafı, dock:** `data` klasöründe düz dosya olarak durur; şifreli değildir. Raf dosyanın kendisini değil yolunu tutar.
