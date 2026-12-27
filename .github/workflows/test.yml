@@ -1,0 +1,38 @@
+name: Windows testleri
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Aynı PR'a yeni gönderim gelince eskisi durur; main'de her gönderim ayrı gruptadır, biri ötekini iptal etmez.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: cargo test ve clippy
+    # Tünek'in testleri yalnızca Windows'ta çalışır; Rust ve C++ araçları bu makinede hazır gelir.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Araç sürümleri
+        run: |
+          rustc --version
+          cargo clippy --version
+
+      - name: cargo test
+        run: cargo test --locked
+
+      # Test kırılsa da uyarılar görünsün: iki sorun tek çalışmada öğrenilir.
+      - name: cargo clippy
+        if: ${{ !cancelled() }}
+        run: cargo clippy --locked -- -D warnings
