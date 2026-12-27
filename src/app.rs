@@ -232,6 +232,7 @@ pub fn run(mut tour: bool) -> Result<()> {
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP,
             CLASS, w!("Tünek"), WS_POPUP, 0, 0, 10, 10, None, None, Some(me), None,
         )?;
+        cover::stay_in_peek(hwnd);
         MAIN.set(hwnd);
         let tabs_dir = dir.join(TABS);
         let _ = std::fs::create_dir_all(&tabs_dir);
@@ -872,6 +873,10 @@ impl App {
         let big = last.filter(|l| area(l) > area(&face)).unwrap_or(face);
         self.region(big, 14.0);
         self.timer(TIMER_SETTLE, SETTLE_MS);
+        self.raise();
+    }
+
+    fn raise(&self) {
         unsafe {
             let _ = ShowWindow(self.hwnd, SW_SHOWNOACTIVATE);
             let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
@@ -902,6 +907,10 @@ impl App {
             self.timer(TIMER_COVER, HIDDEN_LOOK_MS);
         }
         self.apply();
+        // `apply` yalnızca hal değişince dokunur; dışarıdan gizlenen ada burada geri gelir.
+        if self.island.mode() != Mode::Hidden && cover::lost(self.hwnd) {
+            self.raise();
+        }
         let mut pid = 0;
         unsafe { GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut pid)) };
         if self.follow.is_some_and(|(p, _)| p == pid) {

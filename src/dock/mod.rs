@@ -10,6 +10,7 @@ pub mod taskbar;
 pub mod tray;
 
 use crate::i18n::t;
+use crate::island::cover::{lost, stay_in_peek};
 use crate::island::layout::{Rect, px};
 use crate::island::state::{Island, Mode};
 use crate::panels::controls::speaker;
@@ -113,6 +114,7 @@ impl Dock {
             )?;
             let pane = Pane::new(&core, hwnd)?;
             let layer = core.layer((100.0, H))?;
+            stay_in_peek(hwnd);
             let _ = RegisterShellHookWindow(hwnd);
             Ok(Self {
                 hwnd,
@@ -210,6 +212,20 @@ impl Dock {
         let moved = self.reserved != before;
         self.fresh |= moved;
         moved
+    }
+
+    /// Explorer yeniden başladı; ayırdığımız yeri unuttu, baştan istenmeli.
+    pub fn forgotten(&mut self) {
+        self.reserved = None;
+        self.fresh = true;
+    }
+
+    /// Pencere bizden habersiz gizlendiyse veya alta atıldıysa geri getirir.
+    pub fn mend(&mut self) {
+        if self.shown.is_some_and(|s| s != Show::Gone) && lost(self.hwnd) {
+            self.fresh = true;
+            self.place();
+        }
     }
 
     fn start_x(&self, w: i32) -> i32 {
