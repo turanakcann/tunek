@@ -116,6 +116,9 @@ impl App {
             taskbar::hide(&self.dir);
             self.bar_watch = watch_bar(self.dock.as_ref().map(|d| d.hwnd));
         }
+        if let Some(d) = &mut self.dock {
+            d.forgotten();
+        }
         self.settle_dock();
     }
 
@@ -189,6 +192,9 @@ impl App {
         let c = cover::look(monitor);
         d.state.set_cover(c);
         self.apply_dock();
+        if let Some(d) = &mut self.dock {
+            d.mend();
+        }
         self.arm_win();
         if c == Cover::Fullscreen {
             self.close_launcher(false);
