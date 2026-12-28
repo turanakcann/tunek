@@ -2,6 +2,9 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot; Set-Location $root
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { $env:Path += ";$env:USERPROFILE\.cargo\bin" }
+# Lisans metinleri bu Rust sürümünün kitaplığını anlatmalı.
+$rust = rustc --version
+if (-not (Select-String -Path UCUNCU-TARAF-LISANSLARI.txt -Pattern $rust -SimpleMatch -Quiet)) { throw "Lisans metinleri eski ($rust). Calistir: python betikler\lisanslar.py" }
 # Derleyen kişinin klasör yolları exe'ye yazılmasın.
 $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$env:USERPROFILE\.cargo" }
 $env:CARGO_ENCODED_RUSTFLAGS = "-C", "target-feature=+crt-static", "--remap-path-prefix=$cargo=cargo", "--remap-path-prefix=$root=tunek", "-C", "link-arg=/PDBALTPATH:tunek.pdb" -join [char]0x1f
@@ -12,7 +15,7 @@ Copy-Item target\paket\release\tunek.exe dist\TunekKurulum.exe -Force
 $t = "dist\Tunek-$v"
 if (Test-Path $t) { Remove-Item $t -Recurse -Force }
 New-Item -ItemType Directory $t | Out-Null
-Copy-Item target\paket\release\tunek.exe, README.md, docs\gizlilik.md, LICENSE $t
+Copy-Item target\paket\release\tunek.exe, README.md, docs\gizlilik.md, LICENSE, UCUNCU-TARAF-LISANSLARI.txt $t
 Copy-Item ornekler $t -Recurse
 Compress-Archive "$t\*" "dist\Tunek-$v-tasinabilir.zip" -Force
 Remove-Item $t -Recurse -Force

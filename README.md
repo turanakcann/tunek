@@ -148,7 +148,7 @@ Kurucu ve zip `dist` klasörüne çıkar. Güncelleme bildirimi yalnızca imza a
 
 Kaynağı açık ve ücretsizdir: kullanabilir, inceleyebilir, değiştirebilir ve paylaşabilirsin. **Satamazsın.** Hukuki metin [LICENSE](LICENSE) dosyasındadır (MIT + Commons Clause).
 
-Ada fikri [PixelPerch](https://github.com/Rover1218/PixelPerch)'ten esinlenmiştir; kod, simge veya görsel alınmamıştır. Renk tonlarının çoğu [Radix Colors](https://www.radix-ui.com/colors)'tandır (MIT). Dock simgeleri resmî logo değildir; adı geçen ürünler sahiplerinin markalarıdır.
+Ada fikri [PixelPerch](https://github.com/Rover1218/PixelPerch)'ten esinlenmiştir; kod, simge veya görsel alınmamıştır. Renk tonlarının çoğu [Radix Colors](https://www.radix-ui.com/colors)'tandır (MIT). Dock simgeleri resmî logo değildir; adı geçen ürünler sahiplerinin markalarıdır. Tünek'in içindeki açık kaynak kodun telif ve lisans metinleri [UCUNCU-TARAF-LISANSLARI.txt](UCUNCU-TARAF-LISANSLARI.txt) dosyasındadır.
 
 ---
 
@@ -160,4 +160,4 @@ Ada fikri [PixelPerch](https://github.com/Rover1218/PixelPerch)'ten esinlenmişt
 
 **Updates:** from 1.8.0 on, Tünek asks GitHub once a day whether a newer version exists, tells you, and installs it in one click from Settings > Updates. Updates are signed and verified before they run. You can switch to automatic installs or turn the check off.
 
-**License:** source-available, free to use, modify and share, **not for sale** (MIT + Commons Clause).
+**License:** source-available, free to use, modify and share, **not for sale** (MIT + Commons Clause). Third-party notices: [UCUNCU-TARAF-LISANSLARI.txt](UCUNCU-TARAF-LISANSLARI.txt).

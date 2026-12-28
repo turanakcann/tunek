@@ -9,6 +9,7 @@ mod drag;
 mod hotkey;
 mod i18n;
 mod island;
+mod licenses;
 mod panels;
 mod render;
 mod services;
