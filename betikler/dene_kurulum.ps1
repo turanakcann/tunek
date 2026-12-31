@@ -10,6 +10,7 @@ function Lnk { Get-ChildItem $menu -Filter "T*nek.lnk" }
 function Check($tag) {
   Start-Sleep 3
   Say "$tag exe yerinde" (Test-Path $exe)
+  Say "$tag lisans metinleri yerinde" (Test-Path "$dir\UCUNCU-TARAF-LISANSLARI.txt")
   $l = Lnk; Say "$tag baslat kisayolu" ($null -ne $l)
   if ($l) { $s = (New-Object -ComObject WScript.Shell).CreateShortcut($l.FullName); Say "$tag kisayol hedefi $($s.TargetPath)" ($s.TargetPath -eq $exe) }
   $r = Get-ItemProperty $reg -ErrorAction SilentlyContinue; Say "$tag kaldirma kaydi $($r.DisplayVersion) $($r.UninstallString)" ($null -ne $r)
@@ -29,6 +30,7 @@ if ($had) { Say "ayarlar korundu" ((Get-FileHash "$dir\data\config.toml").Hash -
 Say "ustune kurma" ((Go $setup "--kur") -eq 0); Check "ustune:"
 Say "kaldirma cikis kodu" ((Go $exe "--kaldir --sessiz") -eq 0); Start-Sleep 5
 Say "exe silindi" (-not (Test-Path $exe)); Say "kisayol silindi" ($null -eq (Lnk)); Say "kayit silindi" (-not (Test-Path $reg))
+Say "lisans metinleri silindi" (-not (Test-Path "$dir\UCUNCU-TARAF-LISANSLARI.txt"))
 Say "veriler duruyor" (Test-Path "$dir\data\config.toml")
 if (-not $had) { Remove-Item "$dir\data" -Recurse -Force }
 Say "yeniden kurma" ((Go $setup "--kur") -eq 0); Check "son:"

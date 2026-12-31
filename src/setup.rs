@@ -8,6 +8,7 @@
 use crate::APP_NAME;
 use crate::config::Config;
 use crate::i18n::t;
+use crate::licenses;
 use crate::welcome::{self, Kind};
 use std::ffi::OsStr;
 use std::os::windows::process::CommandExt;
@@ -127,6 +128,10 @@ fn install(confirm: bool) -> io::Result<()> {
     if fs::canonicalize(&me).ok() != fs::canonicalize(&to).ok() {
         copy(&me, &to)?;
     }
+    // Metin eksik kaldı diye kurulum yarıda kesilmesin.
+    if let Err(e) = licenses::write(&dir) {
+        eprintln!("lisans metinleri yazılamadı: {e}");
+    }
     link(&to, &shortcut()?).map_err(io::Error::other)?;
     register(&to)?;
     if old.as_ref() != Some(&config) {
@@ -243,6 +248,10 @@ fn remove(confirm: bool) -> io::Result<()> {
     }
     unsafe {
         let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(UNINSTALL));
+    }
+    // Kalırsa klasör boşalmaz, sondaki rmdir onu silemez.
+    if let Err(e) = licenses::erase(&dir) {
+        eprintln!("lisans metinleri silinemedi: {e}");
     }
     // Çalışan exe kendini silemez; bir komut birkaç saniye dener. Klasör boş
     // değilse (veriler kaldıysa) rmdir onu bırakır.
